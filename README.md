@@ -18,12 +18,12 @@
 
 > Toàn bộ tài liệu của Assignment (Project Direction, Mobile Rationale, Evidence Plan, User Research, Existing Solutions, Business Canvas, MVP Scope, User Stories, User Flows, Project Plan...) nằm trên **Wiki**, không nằm trong repo.
 
-## 2. Tech stack (dự kiến)
+## 2. Tech stack
 
-- **Frontend:** React + TypeScript
-- **AI:** _TBD_ — LLM để tách task / deadline / priority từ text hoặc voice
-- **Backend:** NestJS (TypeScript), REST API có Swagger Docs, xem `backend/README.md`
-- **Database:** _TBD_ (hiện lưu trong bộ nhớ)
+- **Mobile** dùng Flutter và Dart. Luồng chính gồm ghi việc, xem và sửa bản nháp, xác nhận lưu và xem Top 3.
+- **Backend** dùng NestJS, TypeScript và Node.js, cung cấp REST API qua HTTPS trên Azure App Service Linux B1. Swagger ở đường dẫn `/api` và health check ở `/healthz`. Xem `backend/README.md`.
+- **Tách việc** dùng bộ quy tắc tiếng Việt của server. Backend hỗ trợ Gemini khi có `GEMINI_API_KEY` và `GEMINI_MODEL` trong môi trường chạy.
+- **Dữ liệu** hiện lưu trong RAM, mất khi server khởi động lại. Chưa có đăng nhập. Widget Android nằm riêng trong `android-widget/`.
 
 ## 3. Cấu trúc thư mục
 

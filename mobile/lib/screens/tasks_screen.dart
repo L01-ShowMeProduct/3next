@@ -1,0 +1,463 @@
+import 'package:flutter/material.dart';
+
+import '../services/capture_api.dart';
+import '../widgets/design.dart';
+
+enum _TaskTab {
+  next('Tiếp theo'),
+  all('Tất cả'),
+  done('Đã xong');
+
+  const _TaskTab(this.label);
+  final String label;
+}
+
+class TasksScreen extends StatefulWidget {
+  const TasksScreen({super.key, required this.api, this.reminders = false});
+  final CaptureApi api;
+  final bool reminders;
+
+  @override
+  State<TasksScreen> createState() => _TasksScreenState();
+}
+
+class _TasksScreenState extends State<TasksScreen> {
+  List<Task> _all = [];
+  List<Task> _ranked = [];
+  _TaskTab _tab = _TaskTab.next;
+  late bool _reminders = widget.reminders;
+  bool _busy = true;
+  bool _loaded = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final result = await Future.wait([
+        widget.api.listTasks(),
+        widget.api.listTasks(ranked: true),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _all = result[0];
+        _ranked = result[1];
+        _loaded = true;
+      });
+    } catch (error) {
+      if (mounted) setState(() => _error = requestError(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _refresh() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    await _load();
+  }
+
+  Future<void> _setCompleted(
+    Task task,
+    bool value, {
+    bool showUndo = true,
+  }) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.api.setCompleted(task.id, value);
+      if (!mounted) return;
+      setState(() {
+        for (final item in _all) {
+          if (item.id == task.id) item.isDone = value;
+        }
+        if (value) {
+          _ranked = _ranked.where((item) => item.id != task.id).toList();
+        }
+      });
+      await _load();
+      if (!mounted || !showUndo) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(value ? 'Đã hoàn thành' : 'Đã mở lại công việc'),
+            action: SnackBarAction(
+              label: 'Hoàn tác',
+              onPressed: () {
+                _setCompleted(task, !value, showUndo: false);
+              },
+            ),
+          ),
+        );
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = requestError(error);
+        });
+      }
+    }
+  }
+
+  List<Task> get _upcoming {
+    final cutoff = DateTime.now().add(const Duration(hours: 24));
+    return _ranked
+        .where((task) => task.due?.isBefore(cutoff) ?? false)
+        .toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final next = _ranked.take(3).toList();
+    final done = _all.where((task) => task.isDone).toList();
+    final pendingCount = _all.length - done.length;
+    final rows = _reminders
+        ? _upcoming
+        : switch (_tab) {
+            _TaskTab.next => next,
+            _TaskTab.all => _all,
+            _TaskTab.done => done,
+          };
+    final (title, subtitle) = _reminders
+        ? (
+            'Nhắc việc',
+            'Các việc đang mở đến hạn trong 24 giờ tới hoặc đã quá hạn',
+          )
+        : switch (_tab) {
+            _TaskTab.next => (
+              '${next.length} việc tiếp theo',
+              'Thứ tự theo hạn và mức ưu tiên',
+            ),
+            _TaskTab.all => (
+              'Tất cả việc',
+              '$pendingCount việc đang chờ hoàn thành',
+            ),
+            _TaskTab.done => (
+              'Đã hoàn thành',
+              '${done.length} việc đã hoàn thành',
+            ),
+          };
+    final empty = _reminders
+        ? 'Không có việc sắp đến hạn.'
+        : switch (_tab) {
+            _TaskTab.next => 'Không còn việc đang mở.',
+            _TaskTab.all => 'Bạn chưa có công việc nào.',
+            _TaskTab.done => 'Chưa có việc nào hoàn thành.',
+          };
+    return NextScaffold(
+      showingTasks: true,
+      onCapture: () => Navigator.pop(context),
+      onTasks: _reminders ? () => setState(() => _reminders = false) : null,
+      onReminders: () => setState(() => _reminders = !_reminders),
+      body: Column(
+        children: [
+          const SizedBox(height: 16),
+          if (!_reminders)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Row(
+                children: [
+                  _tabItem(_TaskTab.next, next.length),
+                  _tabItem(_TaskTab.all, _all.length),
+                  _tabItem(_TaskTab.done, done.length),
+                ],
+              ),
+            ),
+          if (_busy) const LinearProgressIndicator(),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _refresh,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: NextHeading(title, subtitle, large: false),
+                  ),
+                  const SizedBox(height: 12),
+                  if (_error case final message?) ...[
+                    NextError(message, retry: _refresh),
+                    const SizedBox(height: 12),
+                  ],
+                  if (_loaded && rows.isEmpty && _error == null && !_busy) ...[
+                    NextCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            empty,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: NextColors.navy,
+                            ),
+                          ),
+                          if (!_reminders && _tab != _TaskTab.done) ...[
+                            const SizedBox(height: 12),
+                            NextButton(
+                              'Ghi việc',
+                              primary: false,
+                              onPressed: () => Navigator.pop(context),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                  for (final (index, task) in rows.indexed) ...[
+                    _TaskRow(
+                      task: task,
+                      rank: !_reminders && _tab == _TaskTab.next
+                          ? index + 1
+                          : null,
+                      onToggle: _busy
+                          ? null
+                          : () => _setCompleted(task, !task.isDone),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tabItem(_TaskTab item, int count) {
+    final selected = _tab == item;
+    final active = item == _TaskTab.done ? NextColors.teal : NextColors.blue;
+    final color = selected ? active : NextColors.muted;
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: InkWell(
+          onTap: () => setState(() => _tab = item),
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            height: 48,
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  width: 2,
+                  color: selected ? active : Colors.transparent,
+                ),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    item.label,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 13,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 5),
+                Container(
+                  constraints: const BoxConstraints(minWidth: 20),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected ? active : NextColors.soft,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '$count',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: selected ? Colors.white : NextColors.muted,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TaskRow extends StatelessWidget {
+  const _TaskRow({
+    required this.task,
+    required this.rank,
+    required this.onToggle,
+  });
+  final Task task;
+  final int? rank;
+  final VoidCallback? onToggle;
+
+  Widget _checkbox() => IconButton(
+    tooltip: task.isDone ? 'Mở lại ${task.title}' : 'Hoàn thành ${task.title}',
+    onPressed: onToggle,
+    icon: Container(
+      width: 22,
+      height: 22,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: task.isDone ? NextColors.teal : Colors.white,
+        border: Border.all(
+          color: task.isDone ? NextColors.teal : NextColors.border,
+        ),
+        borderRadius: BorderRadius.circular(5),
+      ),
+      child: task.isDone
+          ? const NextIcon('check', size: 14, color: Colors.white)
+          : null,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final title = Text(
+      task.title,
+      style: TextStyle(
+        color: NextColors.navy,
+        fontWeight: FontWeight.w700,
+        fontSize: 16,
+        decoration: task.isDone
+            ? TextDecoration.lineThrough
+            : TextDecoration.none,
+      ),
+    );
+    final deadline = Text(
+      deadlineLabel(context, task),
+      style: const TextStyle(
+        color: NextColors.muted,
+        fontWeight: FontWeight.w600,
+        fontSize: 12,
+      ),
+    );
+    if (rank case final number?) {
+      return Row(
+        children: [
+          SizedBox(width: 34, child: _checkbox()),
+          Expanded(
+            child: NextCard(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    alignment: Alignment.center,
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: NextColors.soft,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      '$number',
+                      style: const TextStyle(
+                        color: NextColors.blue,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        title,
+                        const SizedBox(height: 7),
+                        const Text(
+                          'Theo điểm hạn và ưu tiên',
+                          style: TextStyle(
+                            color: NextColors.blue,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        deadline,
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: NextCard(
+            padding: const EdgeInsets.fromLTRB(6, 6, 12, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    _checkbox(),
+                    Expanded(child: title),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 10),
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          NextIcon(
+                            'calendar',
+                            size: 14,
+                            color: task.isDone ? NextColors.teal : null,
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(child: deadline),
+                        ],
+                      ),
+                      NextPill(
+                        task.isDone ? 'Đã xong' : 'Chưa làm',
+                        background: task.isDone
+                            ? NextColors.teal
+                            : NextColors.soft,
+                        color: task.isDone ? Colors.white : NextColors.muted,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        PriorityPill(task.priority),
+      ],
+    );
+  }
+}

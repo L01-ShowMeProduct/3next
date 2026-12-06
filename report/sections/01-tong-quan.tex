@@ -1,0 +1,41 @@
+\section{Tổng quan sản phẩm}
+% Mục 2.1 của đề. Người phụ trách gợi ý: Chính.
+
+\subsection{Giới thiệu}
+\app{} là ứng dụng di động giúp sinh viên ghi nhanh việc cần làm từ nhiều nguồn (nhóm đồ án, LMS, Zalo, lời dặn của giảng viên trên lớp), tách thành từng việc có hạn và mức ưu tiên, rồi chọn ra \textbf{ba việc nên làm tiếp}. Người dùng nói hoặc gõ một câu, ứng dụng đề xuất các việc, người dùng xác nhận, ứng dụng xếp hạng và hiển thị lý do xếp hạng.
+
+\subsection{Vấn đề và người dùng mục tiêu}
+Khảo sát 14 sinh viên của nhóm (Bài tập lớn 1) cho thấy 13/14 người nhận việc từ bốn nguồn trở lên và 13/14 người cần ít nhất vài phút để quyết định nên làm việc nào trước. Vì mẫu nhỏ và chọn thuận tiện, các số liệu này chỉ mang tính tham khảo. Người dùng mục tiêu là sinh viên đại học. \todo{bổ sung số liệu hoặc trích dẫn từ báo cáo BTL1 nếu cần}
+
+\subsection{Tính năng MVP cuối cùng}
+\begin{longtable}{p{4.2cm}p{3.2cm}p{6.2cm}}
+\toprule
+\textbf{Tính năng} & \textbf{Trạng thái} & \textbf{Ghi chú}\\
+\midrule
+\endhead
+Ghi việc bằng chữ & \todo{đã làm / một phần / sau này} & \todo{}\\
+Ghi việc bằng giọng nói & \todo{} & \todo{}\\
+Tách việc bằng AI (parser tiếng Việt) & \todo{} & Backend NestJS; parser chạy trên máy chủ hoặc qua Gemini\\
+Xác nhận và sửa việc trước khi lưu & \todo{} & \todo{}\\
+Top 3 kèm lý do xếp hạng & \todo{} & \todo{}\\
+Đánh dấu hoàn thành và hoàn tác & \todo{} & \todo{}\\
+Xử lý lỗi và mất mạng & \todo{} & \todo{}\\
+Widget Android & \todo{} & Có bản demo riêng trong thư mục \texttt{android-widget/}\\
+Thông báo nhắc việc gấp & \todo{} & \todo{}\\
+\bottomrule
+\end{longtable}
+
+\subsection{Thay đổi so với định nghĩa ban đầu ở BTL1}
+\begin{longtable}{p{3.6cm}p{4.0cm}p{4.0cm}p{2.2cm}}
+\toprule
+\textbf{Nội dung} & \textbf{BTL1} & \textbf{Hiện tại} & \textbf{Lý do}\\
+\midrule
+\endhead
+Vấn đề trọng tâm & Dễ quên và trễ deadline & Việc đến từ nhiều nguồn, mất công quyết định làm gì trước & Khảo sát\\
+Người dùng & Sinh viên và người đi làm trẻ & Sinh viên & Chưa có dữ liệu người đi làm\\
+Nhập liệu & Giọng nói là điểm nhấn & Nhập chữ là mặc định, giọng nói là lựa chọn & Khảo sát: 1/14 thích nói hơn gõ\\
+Top 3 & Chỉ hiển thị & Kèm lý do xếp hạng & 7/14 muốn thấy lý do\\
+Công nghệ & Flutter, Firebase & React Native (Expo), TypeScript, NestJS & Quyết định của nhóm ở BTL3\\
+\bottomrule
+\end{longtable}
+\todo{rà lại bảng này cho khớp ứng dụng cuối cùng}

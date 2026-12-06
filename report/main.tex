@@ -1,0 +1,41 @@
+% Báo cáo Bài tập lớn 3 - 3Next. Biên dịch: pdflatex (MiKTeX), mở main.tex trong TeXstudio và bấm F5.
+% Mỗi người sửa file riêng trong thư mục sections/ để tránh xung đột khi dùng git.
+\documentclass[12pt,a4paper]{article}
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{listings}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!60!black}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{3Next -- Báo cáo BTL3}\fancyhead[R]{Nhóm L01 -- Show Me Product}
+\fancyfoot[C]{\thepage}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,columns=fullflexible}
+
+% Chỗ chưa điền hiện đỏ trong PDF để không bị sót khi nộp. Xóa hết \todo trước khi nộp.
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[CẦN ĐIỀN: #1]}}}
+\newcommand{\app}{\textbf{3Next}}
+
+\begin{document}
+\input{sections/00-bia}
+\tableofcontents
+\newpage
+\input{sections/01-tong-quan}
+\input{sections/02-kien-truc}
+\input{sections/03-trai-nghiem}
+\input{sections/04-quy-trinh}
+\input{sections/05-kiem-thu}
+\input{sections/06-danh-gia}
+\input{sections/07-khai-bao-ai}
+\input{sections/08-lien-ket}
+\end{document}

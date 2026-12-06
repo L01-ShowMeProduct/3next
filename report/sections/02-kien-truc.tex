@@ -1,0 +1,35 @@
+\section{Kiến trúc hệ thống và triển khai}
+% Mục 2.2. Người phụ trách: Thành (backend), Quân (tích hợp), Khoa (ứng dụng).
+
+\subsection{Kiến trúc tổng thể}
+\todo{chèn sơ đồ kiến trúc vào figures/ rồi dùng \texttt{\textbackslash includegraphics}; sơ đồ phải khớp cách hệ thống thực sự chạy}
+
+\subsection{Ứng dụng di động}
+Ứng dụng viết bằng React Native (Expo) với TypeScript. \todo{Khoa: cấu trúc thư mục, điều hướng, thành phần chính}
+
+\subsection{Luồng dữ liệu, trạng thái và lưu trữ}
+\todo{Quân: quản lý trạng thái, lưu cục bộ, hàng đợi khi mất mạng, đồng bộ với API}
+
+\subsection{Backend và tích hợp bên ngoài}
+Backend dùng NestJS với Swagger, gồm hai nhóm API: \texttt{Tasks} và \texttt{Captures}. Luồng chính là tạo capture, tách việc (\texttt{parse}) rồi xác nhận (\texttt{confirm}) để tạo task. Parser có hai chế độ: \texttt{local} (quy tắc chạy trên máy chủ, không cần mạng ngoài) và \texttt{gemini} (gọi Gemini API). Thời gian được tính theo múi giờ \texttt{Asia/Ho\_Chi\_Minh} và lưu dưới dạng UTC.\\
+\todo{Thành: cơ sở dữ liệu, nơi triển khai (Render), cách chống ngủ, định danh thiết bị}
+
+\subsection{Công nghệ và thư viện}
+\begin{tabular}{ll}
+\toprule
+\textbf{Thành phần} & \textbf{Công nghệ}\\
+\midrule
+Ứng dụng di động & React Native (Expo), TypeScript\\
+Backend & NestJS, class-validator, Swagger\\
+Giám sát & \todo{Sentry hoặc Firebase}\\
+Kiểm thử & \todo{Jest, node:test, ...}\\
+CI/CD & \todo{GitHub Actions}\\
+\bottomrule
+\end{tabular}
+
+\subsection{Các quyết định kỹ thuật và lý do}
+\begin{itemize}[leftmargin=*]
+\item \textbf{React Native (Expo) thay vì Flutter:} \todo{lý do của nhóm}
+\item \textbf{Parser chạy trên máy chủ:} \todo{lý do}
+\item \textbf{Không làm đăng nhập, dùng mã thiết bị ẩn danh:} \todo{xác nhận lại}
+\end{itemize}

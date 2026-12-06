@@ -1,6 +1,8 @@
 package com.showmeproduct.mobile
 
 import android.app.Activity
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.speech.RecognizerIntent
@@ -14,6 +16,22 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "3next/widget")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    // Flutter cho widget biết địa chỉ API, widget tự gọi API khi cập nhật.
+                    "setApiBaseUrl" -> {
+                        WidgetPrefs(this).baseUrl = call.arguments as? String
+                        result.success(null)
+                    }
+                    "refresh" -> {
+                        Top3Widget.requestRefresh(applicationContext)
+                        result.success(null)
+                    }
+                    "pin" -> result.success(pinWidget())
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "3next/speech")
             .setMethodCallHandler { call, result ->
                 if (call.method != "recognize") {
@@ -24,6 +42,13 @@ class MainActivity : FlutterActivity() {
                     recognizeSpeech(result)
                 }
             }
+    }
+
+    /** true nếu launcher hiện hộp thoại thêm widget, false nếu không hỗ trợ. */
+    private fun pinWidget(): Boolean {
+        val manager = AppWidgetManager.getInstance(this)
+        if (!manager.isRequestPinAppWidgetSupported) return false
+        return manager.requestPinAppWidget(ComponentName(this, Top3Widget::class.java), null, null)
     }
 
     @Suppress("DEPRECATION")

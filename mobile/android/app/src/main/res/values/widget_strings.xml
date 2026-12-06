@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_title">Việc nên làm tiếp</string>
+    <string name="widget_description">Xem 3 việc nên làm tiếp theo ngay trên màn hình chính và bấm để hoàn thành.</string>
+    <string name="widget_refresh">Làm mới</string>
+    <string name="widget_done">Đánh dấu hoàn thành</string>
+    <string name="widget_loading">Đang cập nhật...</string>
+    <string name="widget_updated_at">Cập nhật %1$s</string>
+    <string name="widget_offline_cached">Không kết nối được, đang hiện dữ liệu cũ</string>
+    <string name="widget_offline">Không kết nối được tới máy chủ</string>
+    <string name="widget_empty">Không còn việc nào. Hãy ghi việc mới trong app.</string>
+    <string name="widget_no_data">Chưa có dữ liệu. Hãy mở 3Next một lần hoặc bấm làm mới.</string>
+    <string name="msg_widget_pin_unsupported">Launcher không hỗ trợ thêm nhanh. Hãy nhấn giữ màn hình chính, chọn Widget, rồi chọn 3Next.</string>
+    <string name="msg_widget_pin_requested">Hãy xác nhận trong hộp thoại để thêm widget.</string>
+</resources>

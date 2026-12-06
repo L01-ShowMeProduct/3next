@@ -112,7 +112,6 @@ Trang đã được đăng công khai tại https://l01-showmeproduct.github.io/
 | File | Nội dung |
 |---|---|
 | `docs/index.html` | **Trang chính**, do Chính làm (dùng `landing.css`, `landing.js` và font Inter tự lưu trong repo). Đã bổ sung khối trạng thái phát triển, số liệu khảo sát, tên nhóm và thẻ chia sẻ |
-| `docs/landing-v1.html` | Bản thay thế, CSS nhúng sẵn, xem tại `/landing-v1.html` |
 | `docs/assets/landing/` | Logo (`logo.png` cho trang chính, `logo-alt.png` cho bản thay thế), ảnh màn hình thiết kế, font |
 
 Chạy thử trên máy, từ thư mục gốc repo:
@@ -121,7 +120,7 @@ Chạy thử trên máy, từ thư mục gốc repo:
 python -m http.server 5188 --directory docs
 ```
 
-Mở `http://localhost:5188` (trang chính) hoặc `http://localhost:5188/landing-v1.html`.
+Mở `http://localhost:5188`.
 
 Link Behance đã gắn vào thẻ BEHANCE trong `docs/index.html`. Sau khi đẩy lên `main`, Pages tự cập nhật trong khoảng một phút. Kiểm tra trên điện thoại và bằng tab ẩn danh trước khi nộp.
 

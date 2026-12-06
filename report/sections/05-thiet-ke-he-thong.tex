@@ -1,0 +1,25 @@
+\chapter{Thiết kế hệ thống}
+% Người phụ trách: Thành (CSDL, API), Quân (luồng dữ liệu).
+
+\section{Thiết kế API}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Phương thức} & \textbf{Đường dẫn} & \textbf{Mô tả}\\
+\midrule
+GET & \texttt{/tasks} & Danh sách việc, lọc theo trạng thái, ưu tiên; \texttt{ranked=true} để xếp hạng\\
+POST & \texttt{/tasks} & Tạo việc thủ công\\
+PATCH & \texttt{/tasks/:id} & Sửa nội dung việc\\
+PATCH & \texttt{/tasks/:id/status} & Đánh dấu hoàn thành hoặc mở lại\\
+PATCH & \texttt{/tasks/reorder} & Đổi thứ tự thủ công\\
+DELETE & \texttt{/tasks/:id} & Xóa việc\\
+GET, POST & \texttt{/captures} & Danh sách, tạo capture mới\\
+POST & \texttt{/captures/:id/parse} & Tách việc (\texttt{local} hoặc \texttt{gemini})\\
+POST & \texttt{/captures/:id/confirm} & Lưu các việc đã chọn thành task\\
+\bottomrule
+\end{tabularx}
+
+\section{Thiết kế cơ sở dữ liệu}
+\todo{Thành: lược đồ CSDL thực tế đã triển khai, kèm hình ERD}
+
+\section{Luồng xử lý chính}
+\todo{sơ đồ tuần tự: người dùng nhập, ứng dụng gọi create, parse, người dùng xác nhận, confirm, hiển thị Top 3}

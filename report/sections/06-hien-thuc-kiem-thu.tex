@@ -1,0 +1,31 @@
+\chapter{Hiện thực và Kiểm thử}
+% Mục 2.5 của đề. Người phụ trách: Chính, Quân (độ chính xác parser).
+
+\section{Chiến lược kiểm thử}
+\todo{Chính: kiểm thử tự động (đơn vị, tích hợp), kiểm thử thủ công, luồng chính, dữ liệu không hợp lệ, lỗi mạng. Ghi kịch bản, kết quả mong đợi, kết quả thực tế}
+
+\section{Kiểm thử độ chính xác của parser}
+Nhóm đo parser \texttt{local} bằng bộ 30 câu tiếng Việt (36 việc) trong \texttt{backend/test/accuracy}. Kết quả mong đợi do người viết tay, thời điểm tham chiếu cố định.
+\begin{table}[H]
+\centering
+\caption{Độ chính xác của parser trên bộ 30 câu}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Chỉ tiêu} & \textbf{Lần chạy đầu} & \textbf{Sau khi sửa lỗi}\\
+\midrule
+Tách đúng số việc & 29/30 & 30/30\\
+Hạn đúng & 35/36 & 36/36\\
+Ưu tiên đúng & 3/3 & 3/3\\
+Thời lượng đúng & 1/2 & 2/2\\
+\bottomrule
+\end{tabular}
+\end{table}
+Lần chạy đầu tìm ra hai lỗi: câu ``Mai đi khám, mốt đi chợ'' (từ ``mốt'' chưa được hiểu là ngày kia) và ``Ôn thi 2 tiếng'' (chưa nhận thời lượng khi thiếu từ đứng trước). Cả hai đã được sửa.
+
+\textbf{Hạn chế:} bộ câu do chính người sửa parser viết, nên kết quả sau khi sửa không phản ánh độ chính xác với câu thật của người dùng. Cần đo lại trên câu thật thu từ buổi kiểm thử người dùng. \todo{bổ sung số liệu trên câu thật}
+
+\section{Kiểm thử tự động}
+Backend có 23 bài kiểm thử (\texttt{npm test}), đều qua tại thời điểm viết. \todo{kết quả kiểm thử của gói packages/core và ứng dụng di động; độ bao phủ mã nếu đo}
+
+\section{Triển khai và phát hành}
+\todo{Thành, Chính: nơi triển khai backend, quy trình build APK, CI/CD, phiên bản phát hành khớp mã nguồn, các giới hạn đã biết (ví dụ máy chủ miễn phí tự ngủ)}

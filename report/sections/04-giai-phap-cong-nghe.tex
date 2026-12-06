@@ -1,0 +1,34 @@
+\chapter{Giải pháp công nghệ}
+% Mục 2.2 của đề. Người phụ trách: Thành (backend), Quân (tích hợp), Khoa (ứng dụng).
+
+\section{Kiến trúc tổng thể}
+\todo{chèn sơ đồ kiến trúc vào figures/. Sơ đồ phải khớp cách hệ thống thực sự chạy}
+
+\section{Phân hệ ứng dụng di động}
+Ứng dụng viết bằng React Native (Expo) và TypeScript. \todo{Khoa: cấu trúc thư mục, điều hướng, thành phần chính}
+
+\section{Luồng dữ liệu, quản lý trạng thái và lưu trữ}
+Lớp dữ liệu nằm trong gói \texttt{packages/core}, độc lập với React Native. Gồm \texttt{ApiClient} gọi API, \texttt{TaskStore} giữ danh sách việc và thông báo cho giao diện khi thay đổi, \texttt{OfflineQueue} lưu bền các thao tác khi mất mạng. Khi mất mạng, việc ghi đoạn văn hoặc đánh dấu hoàn thành được xếp hàng đợi và gửi lại khi có kết nối; danh sách việc gần nhất được lưu trên máy để hiện ngay khi mở ứng dụng. \todo{Quân: bổ sung sau khi nối với ứng dụng thật}
+
+\section{Phân hệ Backend}
+Backend dùng NestJS với Swagger, gồm hai nhóm API là \texttt{Tasks} và \texttt{Captures}. Luồng chính: tạo capture, tách việc (\texttt{parse}), rồi xác nhận (\texttt{confirm}) để tạo task. Parser có hai chế độ: \texttt{local} (quy tắc chạy trên máy chủ) và \texttt{gemini} (gọi Gemini API). Thời gian tính theo múi giờ \texttt{Asia/Ho\_Chi\_Minh} và lưu dưới dạng UTC. \todo{Thành: cơ sở dữ liệu, nơi triển khai (Render), cách tránh máy chủ ngủ, định danh thiết bị}
+
+\section{Công nghệ và thư viện}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Công nghệ}\\
+\midrule
+Ứng dụng di động & React Native (Expo), TypeScript\\
+Lớp dữ liệu & TypeScript, kiểm thử bằng Vitest\\
+Backend & NestJS, class-validator, Swagger\\
+Giám sát & \todo{Sentry hoặc Firebase}\\
+CI/CD & \todo{GitHub Actions}\\
+\bottomrule
+\end{tabular}
+
+\section{Các quyết định kỹ thuật và lý do}
+\begin{itemize}[leftmargin=*]
+\item \textbf{React Native (Expo) với TypeScript:} \todo{lý do của nhóm}
+\item \textbf{Parser chạy trên máy chủ:} \todo{lý do}
+\item \textbf{Không làm đăng nhập, dùng mã thiết bị ẩn danh:} \todo{xác nhận lại}
+\end{itemize}

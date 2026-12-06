@@ -1,41 +1,66 @@
-% Báo cáo Bài tập lớn 3 - 3Next. Biên dịch: pdflatex (MiKTeX), mở main.tex trong TeXstudio và bấm F5.
-% Mỗi người sửa file riêng trong thư mục sections/ để tránh xung đột khi dùng git.
-\documentclass[12pt,a4paper]{article}
+% Báo cáo Bài tập lớn 3 - 3Next, theo mẫu báo cáo của khoa (bìa viền kép, logo BK, đầu trang và chân trang).
+% Biên dịch: mở main.tex trong TeXstudio (MiKTeX), bấm F5 hai lần để cập nhật mục lục.
+% Mỗi người chỉ sửa file riêng trong thư mục sections/ để tránh xung đột khi dùng git.
+\documentclass[12pt,a4paper]{report}
 \usepackage[T5]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[vietnamese]{babel}
-\usepackage{lmodern}
-\usepackage[margin=2.5cm]{geometry}
-\usepackage{graphicx}
+\usepackage[a4paper,left=2.5cm,right=2.5cm,top=2.7cm,bottom=2.5cm,headheight=30pt]{geometry}
+\usepackage{graphicx,float,caption}
 \usepackage{booktabs,tabularx,array,longtable}
 \usepackage{enumitem}
 \usepackage[table]{xcolor}
-\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{tocloft}
 \usepackage{fancyhdr}
-\usepackage{float}
+\usepackage{tikz}
 \usepackage{listings}
-\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!60!black}
-\setlength{\parskip}{4pt}
-\renewcommand{\arraystretch}{1.15}
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{3Next -- Báo cáo BTL3}\fancyhead[R]{Nhóm L01 -- Show Me Product}
-\fancyfoot[C]{\thepage}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!60!black,citecolor=black]{hyperref}
+
+\setlength{\parskip}{6pt}\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.2}
 \lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,columns=fullflexible}
 
-% Chỗ chưa điền hiện đỏ trong PDF để không bị sót khi nộp. Xóa hết \todo trước khi nộp.
+% Tiêu đề chương, mục theo mẫu: số và chữ đậm, không có chữ "Chương".
+\titleformat{\chapter}{\normalfont\huge\bfseries}{\thechapter}{0.9em}{}
+\titlespacing*{\chapter}{0pt}{-10pt}{22pt}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{0.9em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{0.9em}{}
+
+% Đầu trang: logo + tên trường, khoa. Chân trang: tên môn và số trang.
+\newcommand{\hdr}{\raisebox{-0.45\height}{\includegraphics[height=0.9cm]{figures/logo-bk.png}}\hspace{0.3cm}%
+\parbox[b]{10cm}{\small Trường Đại học Bách khoa -- ĐHQG -- TPHCM\\Khoa Khoa Học \& Kỹ Thuật Máy Tính}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\hdr}
+\fancyfoot[L]{\small Bài Tập Lớn 3 ( CO3043 )}\fancyfoot[R]{\small Trang \thepage}
+\renewcommand{\headrulewidth}{0.5pt}\renewcommand{\footrulewidth}{0.5pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[L]{\hdr}\fancyfoot[L]{\small Bài Tập Lớn 3 ( CO3043 )}\fancyfoot[R]{\small Trang \thepage}%
+\renewcommand{\headrulewidth}{0.5pt}\renewcommand{\footrulewidth}{0.5pt}}
+
+% Danh mục hình và bảng theo mẫu: chỉ có số, không có chữ "Hình", "Bảng".
+\renewcommand{\cftfigpresnum}{}\renewcommand{\cfttabpresnum}{}
+\setlength{\cftfignumwidth}{2em}\setlength{\cfttabnumwidth}{2em}
+\renewcommand{\cftchapfont}{\bfseries}\renewcommand{\cftchappagefont}{\bfseries}
+
+% Chỗ chưa điền hiện đỏ trong PDF để không bị sót. Xóa hết \todo trước khi nộp.
 \newcommand{\todo}[1]{\textcolor{red}{\textbf{[CẦN ĐIỀN: #1]}}}
 \newcommand{\app}{\textbf{3Next}}
+\renewcommand{\listfigurename}{Danh mục hình}
+\renewcommand{\listtablename}{Danh mục bảng}
 
 \begin{document}
 \input{sections/00-bia}
 \tableofcontents
-\newpage
-\input{sections/01-tong-quan}
-\input{sections/02-kien-truc}
+\input{sections/00b-danh-muc}
+\input{sections/01-gioi-thieu}
+\input{sections/02-yeu-cau}
 \input{sections/03-trai-nghiem}
-\input{sections/04-quy-trinh}
-\input{sections/05-kiem-thu}
-\input{sections/06-danh-gia}
-\input{sections/07-khai-bao-ai}
-\input{sections/08-lien-ket}
+\input{sections/04-giai-phap-cong-nghe}
+\input{sections/05-thiet-ke-he-thong}
+\input{sections/06-hien-thuc-kiem-thu}
+\input{sections/07-danh-gia}
+\input{sections/08-quy-trinh}
+\input{sections/09-khai-bao-ai}
+\input{sections/10-tong-ket}
+\input{sections/11-phu-luc}
 \end{document}

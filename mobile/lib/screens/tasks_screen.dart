@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../services/capture_api.dart';
+import '../services/reminder_service.dart';
+import '../services/widget_bridge.dart';
 import '../widgets/design.dart';
 
 enum _TaskTab {
@@ -48,11 +50,36 @@ class _TasksScreenState extends State<TasksScreen> {
         _ranked = result[1];
         _loaded = true;
       });
+      _syncDevice(result[0]);
     } catch (error) {
       if (mounted) setState(() => _error = requestError(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// Cập nhật widget màn hình chính và hẹn lại thông báo nhắc việc theo danh sách mới.
+  /// Chạy nền, lỗi không ảnh hưởng màn hình.
+  Future<void> _syncDevice(List<Task> tasks) async {
+    await WidgetBridge.setApiBaseUrl(widget.api.baseUrl);
+    await WidgetBridge.refresh();
+    await ReminderService.instance.sync(tasks);
+  }
+
+  Future<void> _addWidget() async {
+    final supported = await WidgetBridge.pin();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            supported
+                ? 'Hãy xác nhận để thêm widget.'
+                : 'Nhấn giữ màn hình chính, chọn Widget rồi chọn 3Next.',
+          ),
+        ),
+      );
   }
 
   Future<void> _refresh() async {
@@ -192,6 +219,34 @@ class _TasksScreenState extends State<TasksScreen> {
                   const SizedBox(height: 12),
                   if (_error case final message?) ...[
                     NextError(message, retry: _refresh),
+                    const SizedBox(height: 12),
+                  ],
+                  if (_reminders) ...[
+                    NextCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Text(
+                            'Thông báo nhắc việc được hẹn trước hạn 1 giờ, hoặc 8:00 sáng với việc chỉ có ngày. Việc ưu tiên Cao được nhắc thêm một lần sớm hơn.',
+                            style: TextStyle(color: NextColors.navy),
+                          ),
+                          if (ReminderService.instance.permissionGranted ==
+                              false) ...[
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Bạn đã tắt quyền thông báo. Bật lại trong Cài đặt, Ứng dụng, 3Next, Thông báo.',
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                          ],
+                          const SizedBox(height: 12),
+                          NextButton(
+                            'Thêm widget Top 3 vào màn hình chính',
+                            primary: false,
+                            onPressed: _addWidget,
+                          ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 12),
                   ],
                   if (_loaded && rows.isEmpty && _error == null && !_busy) ...[

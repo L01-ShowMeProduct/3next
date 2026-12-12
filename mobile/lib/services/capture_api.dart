@@ -38,6 +38,12 @@ class Task {
     'hasTime': hasTime,
     'priority': priority.name,
   };
+
+  /// Dạng JSON giống phản hồi của máy chủ, để lưu trên máy rồi đọc lại bằng fromJson.
+  Map<String, dynamic> toCache() => {
+    ...toEdit(),
+    'status': isDone ? 'done' : 'open',
+  };
 }
 
 class Capture {

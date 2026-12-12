@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/capture_api.dart';
+import '../services/offline_store.dart';
 import '../services/reminder_service.dart';
 import '../services/widget_bridge.dart';
 import '../widgets/design.dart';
@@ -30,6 +31,8 @@ class _TasksScreenState extends State<TasksScreen> {
   late bool _reminders = widget.reminders;
   bool _busy = true;
   bool _loaded = false;
+  bool _offline = false;
+  DateTime? _savedAt;
   String? _error;
 
   @override
@@ -39,20 +42,49 @@ class _TasksScreenState extends State<TasksScreen> {
   }
 
   Future<void> _load() async {
+    final store = OfflineStore.instance;
     try {
+      await store.flushCompletions(widget.api);
       final result = await Future.wait([
         widget.api.listTasks(),
         widget.api.listTasks(ranked: true),
       ]);
+      final (all, ranked) = applyPending(
+        result[0],
+        result[1],
+        await store.pendingCompletions(),
+      );
+      await store.saveTasks(all, ranked);
       if (!mounted) return;
       setState(() {
-        _all = result[0];
-        _ranked = result[1];
+        _all = all;
+        _ranked = ranked;
         _loaded = true;
+        _offline = false;
+        _error = null;
       });
-      _syncDevice(result[0]);
+      _syncDevice(all);
     } catch (error) {
-      if (mounted) setState(() => _error = requestError(error));
+      if (!mounted) return;
+      final snapshot = isOffline(error) ? await store.loadTasks() : null;
+      if (snapshot == null) {
+        if (mounted) setState(() => _error = requestError(error));
+        return;
+      }
+      final (all, ranked) = applyPending(
+        snapshot.all,
+        snapshot.ranked,
+        await store.pendingCompletions(),
+      );
+      if (!mounted) return;
+      setState(() {
+        _all = all;
+        _ranked = ranked;
+        _loaded = true;
+        _offline = true;
+        _savedAt = snapshot.savedAt;
+      });
+      ReminderService.instance.sync(all);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -128,13 +160,41 @@ class _TasksScreenState extends State<TasksScreen> {
           ),
         );
     } catch (error) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _error = requestError(error);
-        });
+      if (!mounted) return;
+      if (isOffline(error)) {
+        await _completeOffline(task, value);
+        return;
       }
+      setState(() {
+        _busy = false;
+        _error = requestError(error);
+      });
     }
+  }
+
+  /// Không có mạng: ghi nhận trên máy, gửi lại khi có kết nối.
+  Future<void> _completeOffline(Task task, bool value) async {
+    final store = OfflineStore.instance;
+    await store.queueCompletion(task.id, value);
+    final (all, ranked) = applyPending(_all, _ranked, {task.id: value});
+    await store.saveTasks(all, ranked);
+    if (!mounted) return;
+    setState(() {
+      _all = all;
+      _ranked = ranked;
+      _offline = true;
+      _busy = false;
+    });
+    ReminderService.instance.sync(all);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Chưa có mạng. Đã lưu trên máy, sẽ gửi khi có kết nối.',
+          ),
+        ),
+      );
   }
 
   List<Task> get _upcoming {
@@ -219,6 +279,17 @@ class _TasksScreenState extends State<TasksScreen> {
                   const SizedBox(height: 12),
                   if (_error case final message?) ...[
                     NextError(message, retry: _refresh),
+                    const SizedBox(height: 12),
+                  ],
+                  if (_offline) ...[
+                    NextCard(
+                      child: Text(
+                        _savedAt == null
+                            ? 'Chưa kết nối được máy chủ. Thao tác của bạn được lưu trên máy và sẽ gửi khi có mạng. Kéo xuống để thử lại.'
+                            : 'Chưa kết nối được máy chủ. Đang hiện bản lưu lúc ${_savedAt!.hour.toString().padLeft(2, '0')}:${_savedAt!.minute.toString().padLeft(2, '0')} ngày ${_savedAt!.day}/${_savedAt!.month}. Thao tác của bạn được lưu trên máy và sẽ gửi khi có mạng. Kéo xuống để thử lại.',
+                        style: const TextStyle(color: NextColors.navy),
+                      ),
+                    ),
                     const SizedBox(height: 12),
                   ],
                   if (_reminders) ...[

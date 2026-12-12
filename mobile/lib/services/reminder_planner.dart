@@ -51,7 +51,11 @@ List<PlannedReminder> planReminders(
     if (task.hasTime) {
       add(task, due.subtract(const Duration(hours: 1)), 'Sắp đến hạn');
       if (task.priority == Priority.high) {
-        add(task, due.subtract(const Duration(hours: 24)), 'Việc quan trọng sắp đến hạn');
+        add(
+          task,
+          due.subtract(const Duration(hours: 24)),
+          'Việc quan trọng sắp đến hạn',
+        );
       }
     } else {
       final day = DateTime(due.year, due.month, due.day);
@@ -82,7 +86,8 @@ String describeDue(Task task, {required DateTime now}) {
   final day = switch (days) {
     0 => 'hôm nay',
     1 => 'ngày mai',
-    _ => '${due.day.toString().padLeft(2, '0')}/${due.month.toString().padLeft(2, '0')}',
+    _ =>
+      '${due.day.toString().padLeft(2, '0')}/${due.month.toString().padLeft(2, '0')}',
   };
   return time == null ? day : '$time $day';
 }

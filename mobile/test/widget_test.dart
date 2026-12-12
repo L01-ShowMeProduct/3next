@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:mobile/main.dart';
 import 'package:mobile/services/capture_api.dart';
@@ -42,6 +43,8 @@ class _TestApi extends CaptureApi {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('Review an edited draft, save, and complete from Top 3', (
     tester,
   ) async {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../services/capture_api.dart';
+import '../services/offline_store.dart';
 import '../widgets/design.dart';
 import 'review_capture.dart';
 import 'tasks_screen.dart';
@@ -28,6 +29,30 @@ class _QuickCaptureFlowState extends State<QuickCaptureFlow> {
   bool _busy = false;
   bool _listening = false;
   bool _fromVoice = false;
+  List<PendingNote> _notes = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNotes();
+  }
+
+  Future<void> _loadNotes() async {
+    final notes = await OfflineStore.instance.pendingNotes();
+    if (mounted) setState(() => _notes = notes);
+  }
+
+  /// Đưa ghi chú đã lưu khi mất mạng trở lại ô nhập để tách việc.
+  Future<void> _reuse(PendingNote note) async {
+    await OfflineStore.instance.removeNote(note);
+    if (!mounted) return;
+    setState(() {
+      _input.text = note.text;
+      _fromVoice = note.fromVoice;
+      _error = null;
+    });
+    await _loadNotes();
+  }
 
   @override
   void dispose() {
@@ -140,7 +165,19 @@ class _QuickCaptureFlowState extends State<QuickCaptureFlow> {
         await _openTasks();
       }
     } catch (error) {
-      if (mounted) setState(() => _error = requestError(error));
+      if (_pending == null && isOffline(error)) {
+        await OfflineStore.instance.queueNote(text, fromVoice: _fromVoice);
+        await _loadNotes();
+        if (mounted) {
+          setState(() {
+            _input.clear();
+            _fromVoice = false;
+            _error = 'Chưa có mạng. Đã lưu ghi chú trên máy, khi có mạng hãy bấm Dùng lại rồi Tách công việc.';
+          });
+        }
+      } else if (mounted) {
+        setState(() => _error = requestError(error));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -281,6 +318,45 @@ class _QuickCaptureFlowState extends State<QuickCaptureFlow> {
                       ),
                     ],
                   ),
+                  if (_notes.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    NextCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${_notes.length} ghi chú đang chờ tách việc',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: NextColors.navy,
+                            ),
+                          ),
+                          for (final note in _notes) ...[
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    note.text,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: NextColors.muted,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: locked ? null : () => _reuse(note),
+                                  child: const Text('Dùng lại'),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                   if (_error case final message?) ...[
                     const SizedBox(height: 16),
                     NextError(message),

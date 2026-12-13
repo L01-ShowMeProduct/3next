@@ -19,26 +19,21 @@ import java.util.Locale
  * - Bấm nút làm mới ở góc để tải lại. Tự cập nhật theo chu kỳ trong `top3_widget_info.xml`.
  * - Bấm vào nội dung để mở app.
  * Khi mất mạng, widget vẫn hiện danh sách lần cập nhật gần nhất.
+ *
+ * Receiver này phải exported để hệ thống gửi APPWIDGET_UPDATE, nên nó chỉ xử lý việc tải lại.
+ * Nút bấm trên widget đi qua [WidgetActionReceiver] (không exported), để app khác không gửi được
+ * lệnh "hoàn thành việc". Mọi lệnh gọi mạng chạy trong [WidgetSyncWorker], vì broadcast receiver
+ * chỉ được chạy dưới 10 giây, không đủ khi máy chủ đang khởi động lại.
  */
 class Top3Widget : AppWidgetProvider() {
 
-    override fun onReceive(context: Context, intent: Intent) {
-        when (intent.action) {
-            ACTION_REFRESH, ACTION_COMPLETE, AppWidgetManager.ACTION_APPWIDGET_UPDATE -> {
-                val pending = goAsync()
-                val appContext = context.applicationContext
-                val taskId = intent.getStringExtra(EXTRA_TASK_ID)
-                val isComplete = intent.action == ACTION_COMPLETE
-                Thread {
-                    try {
-                        if (isComplete && taskId != null) completeAndRefresh(appContext, taskId) else refresh(appContext)
-                    } finally {
-                        pending.finish()
-                    }
-                }.start()
-            }
-            else -> super.onReceive(context, intent)
-        }
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        renderCached(context.applicationContext, Status.LOADING)
+        WidgetSyncWorker.enqueueRefresh(context)
+    }
+
+    override fun onEnabled(context: Context) {
+        WidgetSyncWorker.keepSchedulerAlive(context)
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -50,7 +45,7 @@ class Top3Widget : AppWidgetProvider() {
         renderCached(context.applicationContext, Status.UPDATED)
     }
 
-    private enum class Status { LOADING, UPDATED, OFFLINE }
+    internal enum class Status { LOADING, UPDATED, OFFLINE }
 
     companion object {
         const val ACTION_REFRESH = "com.showmeproduct.mobile.ACTION_REFRESH"
@@ -66,12 +61,11 @@ class Top3Widget : AppWidgetProvider() {
 
         /** Gọi từ app để yêu cầu widget tải lại ngay. */
         fun requestRefresh(context: Context) {
-            context.sendBroadcast(
-                Intent(context, Top3Widget::class.java).setAction(ACTION_REFRESH),
-            )
+            WidgetSyncWorker.enqueueRefresh(context)
         }
 
-        private fun refresh(context: Context) {
+        /** Chạy trong [WidgetSyncWorker]: gọi API rồi vẽ lại widget. */
+        internal fun refresh(context: Context) {
             val prefs = WidgetPrefs(context)
             renderCached(context, Status.LOADING)
             try {
@@ -84,15 +78,9 @@ class Top3Widget : AppWidgetProvider() {
             }
         }
 
-        private fun completeAndRefresh(context: Context, taskId: String) {
+        /** Chạy trong [WidgetSyncWorker]: báo hoàn thành lên máy chủ rồi tải lại. */
+        internal fun completeAndRefresh(context: Context, taskId: String) {
             val prefs = WidgetPrefs(context)
-            // Ẩn việc vừa bấm ngay lập tức để người dùng thấy phản hồi, rồi mới gọi API.
-            prefs.cachedTop?.let { json ->
-                runCatching {
-                    val remaining = TopTaskParser.parseCache(json).filterNot { it.id == taskId }
-                    renderTasks(context, remaining, Status.LOADING, prefs.cachedAt)
-                }
-            }
             try {
                 WidgetApi.complete(prefs.baseUrl ?: error("Chưa có địa chỉ máy chủ"), taskId)
             } catch (_: Exception) {
@@ -102,7 +90,17 @@ class Top3Widget : AppWidgetProvider() {
             refresh(context)
         }
 
-        private fun renderCached(context: Context, status: Status) {
+        /** Ẩn ngay việc vừa bấm để người dùng thấy phản hồi, trước khi kịp gọi API. */
+        internal fun hideTaskNow(context: Context, taskId: String) {
+            val prefs = WidgetPrefs(context)
+            val json = prefs.cachedTop ?: return
+            runCatching {
+                val remaining = TopTaskParser.parseCache(json).filterNot { it.id == taskId }
+                renderTasks(context, remaining, Status.LOADING, prefs.cachedAt)
+            }
+        }
+
+        internal fun renderCached(context: Context, status: Status) {
             val prefs = WidgetPrefs(context)
             val tasks = prefs.cachedTop?.let { runCatching { TopTaskParser.parseCache(it) }.getOrNull() }
             renderTasks(context, tasks, status, prefs.cachedAt)
@@ -169,12 +167,12 @@ class Top3Widget : AppWidgetProvider() {
         }
 
         private fun refreshIntent(context: Context): PendingIntent {
-            val intent = Intent(context, Top3Widget::class.java).setAction(ACTION_REFRESH)
+            val intent = Intent(context, WidgetActionReceiver::class.java).setAction(ACTION_REFRESH)
             return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
 
         private fun completeIntent(context: Context, taskId: String): PendingIntent {
-            val intent = Intent(context, Top3Widget::class.java)
+            val intent = Intent(context, WidgetActionReceiver::class.java)
                 .setAction(ACTION_COMPLETE)
                 .setData(Uri.parse("next://complete/$taskId")) // để mỗi việc có PendingIntent riêng
                 .putExtra(EXTRA_TASK_ID, taskId)

@@ -117,7 +117,7 @@ enum DeadlineFormatter {
 }
 
 struct CompleteTaskIntent: AppIntent {
-    static var title: LocalizedStringResource = "Đánh dấu hoàn thành"
+    static let title: LocalizedStringResource = "Đánh dấu hoàn thành"
     static var isDiscoverable: Bool { false }
 
     @Parameter(title: "Task ID") var taskId: String
@@ -233,7 +233,7 @@ struct Top3View: View {
 
 /// Nút làm mới: chỉ cần yêu cầu tải lại timeline.
 struct RefreshIntent: AppIntent {
-    static var title: LocalizedStringResource = "Làm mới"
+    static let title: LocalizedStringResource = "Làm mới"
     static var isDiscoverable: Bool { false }
     func perform() async throws -> some IntentResult {
         WidgetCenter.shared.reloadAllTimelines()

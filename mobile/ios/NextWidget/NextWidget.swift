@@ -197,9 +197,9 @@ struct Top3View: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("Việc nên làm tiếp").font(.headline)
+                Text("Việc nên làm tiếp").font(.subheadline.weight(.semibold))
                 Spacer()
                 Button(intent: RefreshIntent()) {
                     Image(systemName: "arrow.clockwise").foregroundStyle(.secondary)
@@ -211,14 +211,14 @@ struct Top3View: View {
             ForEach(entry.tasks) { task in
                 HStack(spacing: 8) {
                     Circle().fill(color(task.priority)).frame(width: 8, height: 8)
-                    VStack(alignment: .leading, spacing: 1) {
+                    VStack(alignment: .leading, spacing: 0) {
                         Text(task.title).font(.subheadline).lineLimit(1)
                         Text(DeadlineFormatter.format(task.due, hasTime: task.hasTime))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption2).foregroundStyle(.secondary)
                     }
                     Spacer()
                     Button(intent: CompleteTaskIntent(taskId: task.id)) {
-                        Image(systemName: "checkmark.circle").font(.title3).foregroundStyle(.secondary)
+                        Image(systemName: "checkmark.circle").font(.title3).foregroundStyle(.secondary).frame(minWidth: 28, minHeight: 28)
                     }.buttonStyle(.plain)
                 }
             }

@@ -1,4 +1,4 @@
-# 3Next Mobile
+﻿# 3Next Mobile
 
 ## Chạy luồng Android đầu tiên
 
@@ -33,3 +33,19 @@ flutter build apk --release --target-platform android-arm64 --split-per-abi --bu
 ```
 
 APK nằm tại `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`. Trên Windows, nếu Gradle báo đường dẫn có ký tự ngoài ASCII, hãy build từ một thư mục có đường dẫn không dấu.
+
+## Chạy trên iOS (cần máy Mac)
+
+Không build được iOS trên Windows. Trên Mac có Xcode và CocoaPods:
+
+```bash
+cd mobile
+flutter pub get
+open ios/Runner.xcworkspace   # chọn Team ở Signing & Capabilities
+flutter run --dart-define=API_BASE_URL=http://<ip-may-dev>:3000
+```
+
+- iOS Simulator dùng được `http://localhost:3000`. Máy thật cần IP LAN của máy dev; Info.plist đã bật `NSAllowsLocalNetworking`. Bản release cần HTTPS.
+- Bundle ID: `com.showmeproduct.mobile`. Đổi nếu Apple Developer account của bạn không dùng được.
+- Nhắc việc dùng thông báo cục bộ; iOS sẽ hỏi quyền khi app nhắc lần đầu.
+- Widget Top 3 mới có trên Android. Code WidgetKit viết sẵn ở `ios/NextWidget/` (chưa chạy thử), xem `ios/NextWidget/README.md` để thêm target.

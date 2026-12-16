@@ -29,6 +29,12 @@ class ReminderService {
       await _plugin.initialize(
         settings: const InitializationSettings(
           android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          // iOS: quyền được xin trong requestPermission, không hỏi lúc khởi tạo.
+          iOS: DarwinInitializationSettings(
+            requestAlertPermission: false,
+            requestBadgePermission: false,
+            requestSoundPermission: false,
+          ),
         ),
       );
       _ready = true;
@@ -46,7 +52,13 @@ class ReminderService {
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
           >();
-      final granted = await android?.requestNotificationsPermission();
+      final ios = _plugin
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
+      final granted = ios != null
+          ? await ios.requestPermissions(alert: true, badge: true, sound: true)
+          : await android?.requestNotificationsPermission();
       permissionGranted = granted ?? true;
     } catch (e) {
       debugPrint('Không xin được quyền thông báo: $e');
@@ -79,6 +91,7 @@ class ReminderService {
               importance: Importance.high,
               priority: Priority.high,
             ),
+            iOS: DarwinNotificationDetails(),
           ),
           // Không cần quyền báo thức chính xác, báo lệch vài phút vẫn chấp nhận được.
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

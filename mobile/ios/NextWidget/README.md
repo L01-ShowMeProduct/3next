@@ -1,8 +1,10 @@
 # Widget Top 3 cho iOS (WidgetKit)
 
-Code Swift đã viết sẵn nhưng **chưa được biên dịch hay chạy thử** (viết trên Windows). Cần thêm target trong Xcode trên Mac một lần.
+Target `NextWidget` (iOS 17+, App Group `group.com.showmeproduct.mobile`) đã có sẵn trong `Runner.xcodeproj` và đã được biên dịch, cài và chạy thử trên iOS Simulator (Top 3, bấm hoàn thành, làm mới).
 
-## Thêm target
+**Lưu ý khi chạy Simulator:** build bằng `flutter build ios --debug --simulator` (hoặc `flutter run`), *không* dùng `--no-codesign`, vì bản không ký không nhúng entitlements nên App Group không hoạt động và widget sẽ báo "Chưa có dữ liệu". Máy thật cần chọn Team ở Signing & Capabilities cho cả `Runner` và `NextWidget` và đăng ký App Group trên tài khoản đó.
+
+## Thêm target thủ công (chỉ cần nếu tạo lại project)
 
 1. Mở `ios/Runner.xcworkspace` trong Xcode.
 2. File > New > Target > **Widget Extension**. Tên `NextWidget`, bỏ chọn "Include Live Activity" và "Include Configuration App Intent". Chọn Activate khi được hỏi.

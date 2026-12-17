@@ -30,18 +30,17 @@ Sinh viên nhận việc từ nhiều nguồn cùng lúc: nhóm đồ án, hệ 
 \textbf{Tính năng} & \textbf{Trạng thái} & \textbf{Ghi chú}\\
 \midrule
 \endhead
-Ghi việc bằng chữ & \todo{} & \todo{}\\
-Ghi việc bằng giọng nói & \todo{} & \todo{}\\
+Ghi việc bằng chữ & Đã triển khai & Nhập tối đa 12\,000 ký tự, ghi nhiều việc trong một lần\\
+Ghi việc bằng giọng nói & Đã triển khai & Dùng bộ nhận dạng giọng nói tiếng Việt (\texttt{vi-VN}) của Android, nên cần thiết bị có dịch vụ này\\
 Tách việc (parser tiếng Việt) & \todo{} & Backend NestJS; chế độ \texttt{local} và \texttt{gemini}\\
-Xác nhận, sửa việc trước khi lưu & \todo{} & \todo{}\\
-Top 3 kèm lý do xếp hạng & \todo{} & \todo{}\\
-Hoàn thành và hoàn tác & \todo{} & \todo{}\\
-Xử lý lỗi, mất mạng & \todo{} & \todo{}\\
-Widget Android & \todo{} & Bản demo riêng trong \texttt{android-widget/}\\
-Thông báo nhắc việc gấp & \todo{} & \todo{}\\
+Xác nhận, sửa việc trước khi lưu & Đã triển khai & Sửa tên, hạn, mức ưu tiên và bỏ chọn từng việc; máy chủ áp dụng các chỉnh sửa khi xác nhận\\
+Top 3 kèm lý do xếp hạng & Đã triển khai & Lý do tính từ chính các tín hiệu xếp hạng (hạn, quá hạn, ưu tiên, thứ tự tự sắp xếp)\\
+Hoàn thành và hoàn tác & Đã triển khai & Hoàn tác qua thanh thông báo ngay sau khi hoàn thành\\
+Xử lý lỗi, mất mạng & Đã triển khai & Lưu bản danh sách trên máy, hàng đợi cho thao tác hoàn thành, giữ lại ghi chú chưa tách\\
+Widget Android & Đã triển khai & Widget Top 3 nằm trong ứng dụng, ghim từ nút trong ứng dụng, bấm để hoàn thành. Thư mục \texttt{android-widget/} là bản demo riêng ban đầu\\
+Thông báo nhắc việc gấp & Đã triển khai & Hẹn thông báo trước hạn 1 giờ, hoặc 8:00 với việc chỉ có ngày; việc ưu tiên Cao nhắc thêm một lần sớm hơn. Dùng báo thức không chính xác nên giờ nhắc có thể lệch vài phút\\
 \bottomrule
 \end{longtable}
-Ghi rõ từng tính năng: đã triển khai, mới triển khai một phần, hay dự kiến phát triển sau.
 
 \subsection{Thay đổi so với định nghĩa ban đầu ở BTL1}
 \begin{longtable}{p{3.2cm}p{3.8cm}p{4.0cm}p{2.6cm}}

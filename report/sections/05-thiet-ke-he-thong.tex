@@ -19,7 +19,26 @@ POST & \texttt{/captures/:id/confirm} & Lưu các việc đã chọn thành task
 \end{tabularx}
 
 \section{Thiết kế cơ sở dữ liệu}
-\todo{Thành: lược đồ CSDL thực tế đã triển khai, kèm hình ERD}
+Hệ thống không dùng cơ sở dữ liệu quan hệ, nên không có hình ERD. Có hai loại dữ liệu. \texttt{Task} được lưu ra tệp JSON, \texttt{Capture} chỉ ở trong bộ nhớ (xem chương 4). Các trường của \texttt{Task}:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Trường} & \textbf{Kiểu} & \textbf{Ý nghĩa}\\
+\midrule
+\texttt{id} & chuỗi (UUID) & Mã việc\\
+\texttt{title} & chuỗi & Tên việc\\
+\texttt{due} & ISO 8601 UTC hoặc rỗng & Hạn, tính theo múi giờ \texttt{Asia/Ho\_Chi\_Minh}\\
+\texttt{hasTime} & đúng/sai & Có giờ cụ thể hay chỉ có ngày\\
+\texttt{priority} & \texttt{high}, \texttt{medium}, \texttt{low} & Mức ưu tiên\\
+\texttt{minutes} & số hoặc rỗng & Thời lượng, chỉ khi câu nói nêu rõ\\
+\texttt{status} & \texttt{open}, \texttt{done} & Trạng thái\\
+\texttt{createdAt}, \texttt{completedAt} & ISO 8601 & Thời điểm tạo, hoàn thành\\
+\texttt{sourceId} & chuỗi & Mã ghi chú đã sinh ra việc này\\
+\texttt{manualOrder} & số hoặc rỗng & Thứ tự do người dùng tự sắp xếp\\
+\bottomrule
+\end{tabular}
+\end{center}
+Danh sách xếp hạng (\texttt{GET /tasks?ranked=true}) trả thêm trường \texttt{reason}, không được lưu, giải thích vị trí của từng việc.
 
 \section{Luồng xử lý chính}
 \todo{sơ đồ tuần tự: người dùng nhập, ứng dụng gọi create, parse, người dùng xác nhận, confirm, hiển thị Top 3}

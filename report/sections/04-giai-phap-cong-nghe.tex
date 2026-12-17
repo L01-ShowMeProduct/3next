@@ -26,7 +26,7 @@ Hàng đợi chỉ được gửi lại khi người dùng mở màn \emph{Việ
 Ứng dụng dùng \texttt{sentry\_flutter}. Địa chỉ DSN được truyền lúc build bằng \texttt{--dart-define=SENTRY\_DSN}, để trống thì ứng dụng không gửi gì, nên khóa không nằm trong mã nguồn. Cấu hình tắt gửi thông tin cá nhân và ảnh màn hình, không đo hiệu năng, nên nội dung ghi chú của người dùng không bị gửi đi. \todo{Quân: chụp một lỗi thử hiện trên bảng điều khiển Sentry làm bằng chứng}
 
 \section{Phân hệ Backend}
-Backend dùng NestJS với Swagger, gồm hai nhóm API là \texttt{Tasks} và \texttt{Captures}. Luồng chính: tạo capture, tách việc (\texttt{parse}), rồi xác nhận (\texttt{confirm}) để tạo task. Parser có hai chế độ: \texttt{local} (quy tắc chạy trên máy chủ) và \texttt{gemini} (gọi Gemini API). Thời gian tính theo múi giờ \texttt{Asia/Ho\_Chi\_Minh} và lưu dưới dạng UTC. \todo{Thành: cơ sở dữ liệu, nơi triển khai (Render), cách tránh máy chủ ngủ, định danh thiết bị}
+Backend dùng NestJS với Swagger, gồm hai nhóm API là \texttt{Tasks} và \texttt{Captures}. Luồng chính: tạo capture, tách việc (\texttt{parse}), rồi xác nhận (\texttt{confirm}) để tạo task. Parser có hai chế độ: \texttt{local} (quy tắc chạy trên máy chủ) và \texttt{gemini} (gọi Gemini API). Thời gian tính theo múi giờ \texttt{Asia/Ho\_Chi\_Minh} và lưu dưới dạng UTC. Danh sách việc (\texttt{Task}) được lưu ra tệp JSON (\texttt{tasks.json}), ghi vào tệp tạm rồi đổi tên để tệp đang dùng không bị ghi dở, nên còn nguyên sau khi máy chủ khởi động lại. Ghi chú đang xử lý (\texttt{Capture}) chỉ nằm trong bộ nhớ, vì đó là trạng thái tạm của luồng tách việc, và ứng dụng tạo lại được nếu mất. Thư mục lưu lấy từ biến môi trường \texttt{DATA\_DIR}, mặc định là \texttt{/home/data} khi chạy trên Azure App Service. Không đặt thư mục thì dữ liệu chỉ ở trong bộ nhớ, như khi chạy kiểm thử. Máy chủ chạy trên Azure App Service (tên \texttt{threenext-server}). \todo{Thành: xác nhận dữ liệu còn sau khi khởi động lại App Service trên Azure, và cách xử lý khi máy chủ ngủ}
 
 \section{Công nghệ và thư viện}
 \begin{tabular}{@{}ll@{}}
@@ -37,7 +37,7 @@ Backend dùng NestJS với Swagger, gồm hai nhóm API là \texttt{Tasks} và \
 Backend & NestJS, class-validator, Swagger\\
 Giám sát lỗi & Sentry (\texttt{sentry\_flutter})\\
 Lưu cục bộ & \texttt{shared\_preferences}\\
-CI/CD & \todo{GitHub Actions}\\
+CI/CD & GitHub Actions: kiểm thử tự động ở repo \texttt{3next}, build, kiểm thử và triển khai lên Azure ở repo \texttt{3next-server}\\
 \bottomrule
 \end{tabular}
 
@@ -45,5 +45,5 @@ CI/CD & \todo{GitHub Actions}\\
 \begin{itemize}[leftmargin=*]
 \item \textbf{Flutter:} \todo{lý do của nhóm, ví dụ đã có bản chạy được từ giai đoạn demo}
 \item \textbf{Parser chạy trên máy chủ:} \todo{lý do}
-\item \textbf{Không làm đăng nhập, dùng mã thiết bị ẩn danh:} \todo{xác nhận lại}
+\item \textbf{Chưa có đăng nhập:} bản hiện tại không có tài khoản hay mã thiết bị, nên mọi người dùng chung một kho dữ liệu. Cách này đủ để thử nghiệm nhưng không đủ cho dùng thật, vì người dùng sẽ thấy việc của nhau. Nhóm đã có nhánh thử PostgreSQL và JWT (\texttt{feature/backend-database}) nhưng chưa dùng, vì ứng dụng chưa gửi mã xác thực. \todo{xác nhận lý do của nhóm}
 \end{itemize}

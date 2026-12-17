@@ -513,9 +513,9 @@ class _TaskRow extends StatelessWidget {
                       children: [
                         title,
                         const SizedBox(height: 7),
-                        const Text(
-                          'Theo điểm hạn và ưu tiên',
-                          style: TextStyle(
+                        Text(
+                          task.reason ?? 'Theo điểm hạn và ưu tiên',
+                          style: const TextStyle(
                             color: NextColors.blue,
                             fontWeight: FontWeight.w600,
                             fontSize: 12,

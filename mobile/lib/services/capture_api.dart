@@ -20,6 +20,7 @@ class Task {
       priority = Priority.values.byName(json['priority'] as String),
       isDone = json['status'] == 'done',
       warning = json['warning'] as String?,
+      reason = json['reason'] as String?,
       selected = json['selected'] as bool? ?? true;
 
   final String id;
@@ -29,6 +30,9 @@ class Task {
   Priority priority;
   bool isDone;
   final String? warning;
+
+  /// Lý do máy chủ xếp việc này ở vị trí hiện tại, chỉ có trong danh sách xếp hạng.
+  final String? reason;
   bool selected;
 
   Map<String, dynamic> toEdit() => {
@@ -43,6 +47,7 @@ class Task {
   Map<String, dynamic> toCache() => {
     ...toEdit(),
     'status': isDone ? 'done' : 'open',
+    'reason': reason,
   };
 }
 

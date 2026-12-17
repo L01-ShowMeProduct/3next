@@ -281,6 +281,7 @@ class _QuickCaptureFlowState extends State<QuickCaptureFlow> {
                               fontSize: 12,
                             ),
                             border: InputBorder.none,
+                            constraints: BoxConstraints(minHeight: 48),
                             counterText: '',
                             contentPadding: EdgeInsets.symmetric(vertical: 12),
                             isDense: true,

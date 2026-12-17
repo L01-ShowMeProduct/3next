@@ -32,6 +32,7 @@ Task _task(
 });
 
 void main() {
+  reasonTests();
   late OfflineStore store;
   setUp(() => store = OfflineStore(MemoryStore()));
 
@@ -122,5 +123,23 @@ void main() {
     expect(isOffline(const SocketException('x')), isTrue);
     expect(isOffline(TimeoutException('x')), isTrue);
     expect(isOffline(const ApiException('x', 500)), isFalse);
+  });
+}
+
+void reasonTests() {
+  test('ly do xep hang duoc doc va luu lai trong ban cache', () async {
+    final task = Task.fromJson({
+      'id': 'r',
+      'title': 'Viec',
+      'due': null,
+      'hasTime': false,
+      'priority': 'high',
+      'status': 'open',
+      'reason': 'Hạn trong 6 giờ tới, ưu tiên cao',
+    });
+    expect(task.reason, 'Hạn trong 6 giờ tới, ưu tiên cao');
+    final store = OfflineStore(MemoryStore());
+    await store.saveTasks([task], [task]);
+    expect((await store.loadTasks())!.ranked.single.reason, task.reason);
   });
 }

@@ -88,12 +88,16 @@ class NextScaffold extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 5),
-                    const Text(
-                      '3Next',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF172132),
+                    const Flexible(
+                      child: Text(
+                        '3Next',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF172132),
+                        ),
                       ),
                     ),
                     const Spacer(),

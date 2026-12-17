@@ -484,7 +484,7 @@ class _TaskRow extends StatelessWidget {
     if (rank case final number?) {
       return Row(
         children: [
-          SizedBox(width: 34, child: _checkbox()),
+          SizedBox(width: 48, child: _checkbox()),
           Expanded(
             child: NextCard(
               child: Row(

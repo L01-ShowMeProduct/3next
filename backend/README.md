@@ -5,9 +5,9 @@ REST API backend cho ứng dụng **3Next Task Manager**, phục vụ bài tập
 ## Tech Stack
 
 - **NestJS** (Node.js framework)
-- **In-memory store** (không cần database)
+- **Lưu trữ:** task lưu ra file JSON, capture giữ trong bộ nhớ (xem mục Lưu trữ dữ liệu)
 - **Swagger UI** – test API trực tiếp trên trình duyệt
-- **Render** – deploy miễn phí
+- **Azure App Service** – bản đang dùng, deploy từ repo `3next-server` bằng GitHub Actions. Có thể chạy trên Render theo hướng dẫn bên dưới
 
 ---
 
@@ -26,11 +26,20 @@ Yêu cầu Node.js 22 trở lên. Swagger UI: http://localhost:3000/api. Health 
 
 ---
 
+## Lưu trữ dữ liệu
+
+- **Task** được ghi ra file `tasks.json` mỗi lần thêm, sửa, đổi trạng thái, xóa hoặc sắp xếp lại. File được ghi vào bản tạm rồi đổi tên, nên không bị ghi dở. Máy chủ khởi động lại vẫn đọc lại được.
+- **Capture** (ghi chú đang tách việc) chỉ nằm trong bộ nhớ. Đó là trạng thái tạm và ứng dụng tạo lại được.
+- Thư mục lưu lấy từ biến môi trường `DATA_DIR`. Trên Azure App Service (Linux) mặc định là `/home/data`. Không đặt `DATA_DIR` và không chạy trên Azure thì không ghi file, dữ liệu chỉ ở trong bộ nhớ, như khi chạy `npm test`.
+- Chưa có tài khoản hay đăng nhập, nên mọi người dùng chung một kho dữ liệu.
+
+---
+
 ## Deploy lên Render
 
 1. Dùng **New → Blueprint**, chọn repo và `render.yaml` ở gốc. Blueprint dùng Docker, root directory `backend`, health check `/healthz`.
 2. Nếu tạo **Web Service** thủ công: root directory `backend`, Node 22, build `npm ci --include=dev && npm test && npm prune --omit=dev`, start `npm run start:prod`, health check `/healthz`. `backend/render.yaml` mô tả cấu hình native Node tương đương khi được chọn làm Blueprint path.
-3. Cấu hình Gemini qua biến môi trường của Render nếu cần. Dữ liệu lưu trong bộ nhớ, sẽ mất sau mỗi restart/deploy.
+3. Cấu hình Gemini qua biến môi trường của Render nếu cần. Trên Render không có ổ đĩa bền theo mặc định, nên dữ liệu mất sau mỗi restart/deploy trừ khi gắn Disk và đặt `DATA_DIR` vào đó.
 4. Kiểm tra `/healthz`, `/api` và luồng capture → parse → confirm trên môi trường thử trước khi cập nhật server đang dùng.
 
 Không dùng `/health` cho deploy: endpoint đó là dấu nhận diện API cũ của widget. Backend này chỉ cung cấp `/healthz` và giữ các endpoint Tasks/Captures của Team API.

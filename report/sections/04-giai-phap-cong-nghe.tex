@@ -8,7 +8,22 @@
 Ứng dụng viết bằng Flutter (Dart), gồm các màn hình ghi việc, xem và sửa bản nháp, xác nhận, Top 3 và danh sách việc, gọi REST API của backend qua lớp \texttt{capture\_api}. \todo{Khoa: cấu trúc thư mục, điều hướng, thành phần chính}
 
 \section{Luồng dữ liệu, quản lý trạng thái và lưu trữ}
-\todo{Quân: mô tả quản lý trạng thái, lưu cục bộ, xử lý mất mạng và cách đồng bộ với API, sau khi đã triển khai}
+Ứng dụng không dùng thư viện quản lý trạng thái riêng. Mỗi màn hình giữ trạng thái bằng \texttt{StatefulWidget} và gọi \texttt{CaptureApi}. Màn hình ghi việc giữ bản ghi đang xử lý, màn hình \emph{Việc của tôi} giữ hai danh sách là toàn bộ việc và việc đã xếp hạng do máy chủ trả về.
+
+\subsection{Lưu cục bộ}
+Lớp \texttt{OfflineStore} dùng \texttt{shared\_preferences} để lưu hai thứ dưới dạng JSON. Thứ nhất là bản sao danh sách việc ở lần tải thành công gần nhất, kèm giờ lưu. Thứ hai là hàng đợi các thao tác chưa gửi được. Việc đọc và ghi đi qua một giao diện \texttt{KeyValueStore} nhỏ, nên bộ kiểm thử dùng bản lưu trong bộ nhớ mà không cần plugin.
+
+\subsection{Xử lý khi mất mạng}
+Ứng dụng phân biệt lỗi mạng (\texttt{SocketException}, \texttt{TimeoutException}) với lỗi do máy chủ từ chối. Chỉ lỗi mạng mới kích hoạt chế độ ngoại tuyến.
+\begin{itemize}[leftmargin=*]
+\item \textbf{Xem việc:} hiện bản đã lưu kèm dòng báo chưa kết nối được máy chủ và giờ của bản lưu. Thông báo nhắc việc vẫn được hẹn lại từ bản này.
+\item \textbf{Đánh dấu hoàn thành:} áp ngay lên giao diện và đưa vào hàng đợi. Mỗi việc chỉ giữ thao tác cuối cùng. Lần tải kế tiếp, các thao tác được gửi theo thứ tự và dừng ngay nếu vẫn mất mạng. Thao tác bị máy chủ từ chối với mã 4xx, ví dụ việc đã bị xóa, thì bị bỏ. Lỗi 5xx thì được giữ lại để gửi sau.
+\item \textbf{Ghi việc mới:} nếu mất mạng khi bấm tách việc, ứng dụng giữ nguyên văn ghi chú trong một thẻ ``đang chờ tách việc''. Khi có mạng, người dùng bấm \emph{Dùng lại} rồi tách như bình thường. Ứng dụng không tự tách và lưu ngầm, vì thiết kế cam kết người dùng luôn được xem và sửa trước khi lưu.
+\end{itemize}
+Hàng đợi chỉ được gửi lại khi người dùng mở màn \emph{Việc của tôi} hoặc kéo để tải lại. Chưa có tác vụ chạy nền riêng cho việc này.
+
+\subsection{Giám sát lỗi}
+Ứng dụng dùng \texttt{sentry\_flutter}. Địa chỉ DSN được truyền lúc build bằng \texttt{--dart-define=SENTRY\_DSN}, để trống thì ứng dụng không gửi gì, nên khóa không nằm trong mã nguồn. Cấu hình tắt gửi thông tin cá nhân và ảnh màn hình, không đo hiệu năng, nên nội dung ghi chú của người dùng không bị gửi đi. \todo{Quân: chụp một lỗi thử hiện trên bảng điều khiển Sentry làm bằng chứng}
 
 \section{Phân hệ Backend}
 Backend dùng NestJS với Swagger, gồm hai nhóm API là \texttt{Tasks} và \texttt{Captures}. Luồng chính: tạo capture, tách việc (\texttt{parse}), rồi xác nhận (\texttt{confirm}) để tạo task. Parser có hai chế độ: \texttt{local} (quy tắc chạy trên máy chủ) và \texttt{gemini} (gọi Gemini API). Thời gian tính theo múi giờ \texttt{Asia/Ho\_Chi\_Minh} và lưu dưới dạng UTC. \todo{Thành: cơ sở dữ liệu, nơi triển khai (Render), cách tránh máy chủ ngủ, định danh thiết bị}
@@ -20,7 +35,8 @@ Backend dùng NestJS với Swagger, gồm hai nhóm API là \texttt{Tasks} và \
 \midrule
 Ứng dụng di động & Flutter (Dart)\\
 Backend & NestJS, class-validator, Swagger\\
-Giám sát & \todo{Sentry hoặc Firebase}\\
+Giám sát lỗi & Sentry (\texttt{sentry\_flutter})\\
+Lưu cục bộ & \texttt{shared\_preferences}\\
 CI/CD & \todo{GitHub Actions}\\
 \bottomrule
 \end{tabular}

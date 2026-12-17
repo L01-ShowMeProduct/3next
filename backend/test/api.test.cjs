@@ -59,3 +59,31 @@ test('blank content and malformed fields produce client errors', async () => {
   const created = await request('POST', '/tasks', { title: 'Valid title' });
   assert.equal((await request('PATCH', `/tasks/${created.body.id}`, { title: null })).status, 400);
 });
+
+test('edits sent by the mobile app survive request validation and reach the saved task', async () => {
+  const created = await request('POST', '/captures', { text: 'Mai 9 giờ họp nhóm', mode: 'text' });
+  const parsed = await request('POST', `/captures/${created.body.id}/parse`, { engine: 'local' });
+  const draft = parsed.body.drafts[0];
+  // Same shape as Task.toEdit() in mobile/lib/services/capture_api.dart
+  const confirmed = await request('POST', `/captures/${created.body.id}/confirm`, {
+    selectedIds: [draft.id],
+    edits: [{ id: draft.id, title: 'Họp nhóm đã sửa', due: '2026-12-20T02:00:00.000Z', hasTime: true, priority: 'low' }],
+  });
+  assert.equal(confirmed.status, 201);
+  assert.equal(confirmed.body.tasks[0].title, 'Họp nhóm đã sửa');
+  assert.equal(confirmed.body.tasks[0].due, '2026-12-20T02:00:00.000Z');
+  assert.equal(confirmed.body.tasks[0].priority, 'low');
+  const saved = await request('GET', `/tasks/${confirmed.body.tasks[0].id}`);
+  assert.equal(saved.body.title, 'Họp nhóm đã sửa');
+});
+
+test('malformed edits are rejected with 400 and the capture can still be confirmed', async () => {
+  const created = await request('POST', '/captures', { text: 'Mai họp nhóm', mode: 'text' });
+  const parsed = await request('POST', `/captures/${created.body.id}/parse`, { engine: 'local' });
+  const id = parsed.body.drafts[0].id;
+  const route = `/captures/${created.body.id}/confirm`;
+  assert.equal((await request('POST', route, { selectedIds: [id], edits: [{ id, priority: 'urgent' }] })).status, 400);
+  assert.equal((await request('POST', route, { selectedIds: [id], edits: [{ id, due: 'ngày mai' }] })).status, 400);
+  assert.equal((await request('POST', route, { selectedIds: [id], edits: 'not-an-array' })).status, 400);
+  assert.equal((await request('POST', route, { selectedIds: [id] })).status, 201);
+});

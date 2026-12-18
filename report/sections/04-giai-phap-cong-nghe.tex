@@ -25,6 +25,17 @@ Hàng đợi chỉ được gửi lại khi người dùng mở màn \emph{Việ
 \subsection{Giám sát lỗi}
 Ứng dụng dùng \texttt{sentry\_flutter}. Địa chỉ DSN được truyền lúc build bằng \texttt{--dart-define=SENTRY\_DSN}, để trống thì ứng dụng không gửi gì, nên khóa không nằm trong mã nguồn. Cấu hình tắt gửi thông tin cá nhân và ảnh màn hình, không đo hiệu năng, nên nội dung ghi chú của người dùng không bị gửi đi. \todo{Quân: chụp một lỗi thử hiện trên bảng điều khiển Sentry làm bằng chứng}
 
+\subsection{Nhập bằng giọng nói}
+Ứng dụng không tự thu âm. Khi người dùng chọn \textit{Giọng nói}, phần Flutter gọi sang mã Android gốc (Kotlin) qua một kênh \texttt{MethodChannel} tên \texttt{3next/speech}. Mã Kotlin mở màn hình nhận dạng giọng nói có sẵn của hệ thống bằng \texttt{RecognizerIntent}, đặt ngôn ngữ \texttt{vi-VN} và kiểu nói tự do. Kết quả là câu văn bản đầu tiên mà dịch vụ nhận dạng trả về.
+
+Cách này có ba hệ quả. Thứ nhất, hộp xin quyền micro do dịch vụ nhận dạng của hệ thống hiển thị, ứng dụng không khai báo quyền ghi âm riêng và không giữ dữ liệu âm thanh. Thứ hai, chất lượng nhận dạng phụ thuộc dịch vụ của máy, nhóm không đo hay can thiệp được. Thứ ba, máy không có dịch vụ này sẽ không dùng được giọng nói.
+
+Văn bản nhận dạng được đưa vào ô nhập để người dùng đọc và sửa trước khi bấm tách việc. Nhờ vậy lỗi nhận dạng, nhất là với tên riêng và số, không đi thẳng vào danh sách việc. Ứng dụng ghi nhận ghi chú đến từ giọng nói và gửi cờ này lên server cùng nội dung.
+
+Các tình huống lỗi được xử lý như sau. Người dùng đóng màn hình nhận dạng hoặc không nói gì thì ô nhập giữ nguyên và không báo lỗi. Máy không có dịch vụ nhận dạng hoặc không mở được nó thì hiện thông báo ``Bạn có thể nhập văn bản'' để người dùng chuyển sang gõ. Mất mạng khi tách việc thì ghi chú giọng nói được xếp hàng như ghi chú gõ tay và vẫn giữ cờ giọng nói.
+
+\todo{ảnh màn hình nhận dạng giọng nói và hộp xin quyền micro trên máy thật; nếu có thì ghi số lần nhận dạng đúng và sai trong buổi test}
+
 \section{Phân hệ Backend}
 Backend dùng NestJS với Swagger, gồm hai nhóm API là \texttt{Tasks} và \texttt{Captures}. Luồng chính: tạo capture, tách việc (\texttt{parse}), rồi xác nhận (\texttt{confirm}) để tạo task. Parser có hai chế độ: \texttt{local} (quy tắc chạy trên máy chủ) và \texttt{gemini} (gọi Gemini API). Thời gian tính theo múi giờ \texttt{Asia/Ho\_Chi\_Minh} và lưu dưới dạng UTC. Danh sách việc (\texttt{Task}) được lưu ra tệp JSON (\texttt{tasks.json}), ghi vào tệp tạm rồi đổi tên để tệp đang dùng không bị ghi dở, nên còn nguyên sau khi máy chủ khởi động lại. Ghi chú đang xử lý (\texttt{Capture}) chỉ nằm trong bộ nhớ, vì đó là trạng thái tạm của luồng tách việc, và ứng dụng tạo lại được nếu mất. Thư mục lưu lấy từ biến môi trường \texttt{DATA\_DIR}, mặc định là \texttt{/home/data} khi chạy trên Azure App Service. Không đặt thư mục thì dữ liệu chỉ ở trong bộ nhớ, như khi chạy kiểm thử. Máy chủ chạy trên Azure App Service (tên \texttt{threenext-server}). \todo{Thành: xác nhận dữ liệu còn sau khi khởi động lại App Service trên Azure, và cách xử lý khi máy chủ ngủ}
 

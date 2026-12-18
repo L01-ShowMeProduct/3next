@@ -2,7 +2,42 @@
 % Mục 2.2 của đề. Người phụ trách: Thành (backend), Quân (tích hợp), Khoa (ứng dụng).
 
 \section{Kiến trúc tổng thể}
-\todo{chèn sơ đồ kiến trúc vào figures/. Sơ đồ phải khớp cách hệ thống thực sự chạy}
+Ứng dụng Android gọi REST API của backend NestJS. Backend chạy trên Azure App Service (repo \texttt{3next-server}) và ghi dữ liệu ra tệp JSON. Việc tách câu thành các việc do parser trong backend làm, ở chế độ \texttt{local} (luật tiếng Việt) hoặc \texttt{gemini}. Giọng nói do dịch vụ nhận dạng của hệ thống xử lý, ứng dụng chỉ nhận văn bản. Các thành phần trong ứng dụng (lưu cục bộ, thông báo, widget, Sentry) được mô tả ở các mục sau.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=3pt, minimum height=10mm, text width=3.5cm, align=center, font=\small, fill=blue!6},
+  ext/.style={draw, rounded corners=3pt, minimum height=9mm, text width=3.3cm, align=center, font=\small, fill=gray!12},
+  grp/.style={draw, dashed, rounded corners=5pt, inner sep=3mm},
+  arr/.style={-{Stealth[length=2.2mm]}, thick},
+  lab/.style={font=\scriptsize, midway, fill=white, inner sep=1pt}
+]
+\node[box] (ui) at (0,0) {Màn hình Flutter\\(ghi việc, xác nhận, Top 3)};
+\node[box] (api) at (0,-2.0) {\texttt{capture\_api}\\gọi REST};
+\node[box] (store) at (0,-4.0) {Lưu cục bộ\\\texttt{shared\_preferences}\\(bản lưu Top 3, hàng đợi)};
+\node[box] (voice) at (4.4,0) {Kotlin\\\texttt{RecognizerIntent}};
+\node[box] (notif) at (4.4,-4.0) {Thông báo nhắc việc\\và widget Top 3};
+\node[ext] (sentry) at (0,2.3) {Sentry\\(báo lỗi)};
+\node[ext] (gsr) at (4.4,2.3) {Nhận dạng giọng nói\\của hệ thống};
+\begin{scope}[on background layer]
+\node[grp, fit=(ui)(api)(store)(voice)(notif), label={[font=\small]below:Ứng dụng Android}] {};
+\end{scope}
+\node[box] (be) at (9.4,-2.0) {Backend NestJS\\\texttt{/captures}, \texttt{/tasks}\\parser \texttt{local} hoặc \texttt{gemini}};
+\node[box] (file) at (9.4,-4.4) {Tệp JSON\\\texttt{/home/data} trên Azure};
+\node[ext] (gem) at (9.4,0.3) {Gemini API\\(tùy chọn)};
+\draw[arr] (ui) -- (api);
+\draw[arr] (api) -- (store);
+\draw[arr] (ui) -- (voice);
+\draw[arr] (voice) -- (gsr);
+\draw[arr] (api) -- node[lab]{HTTPS} (be);
+\draw[arr] (be) -- (file);
+\draw[arr] (be) -- (gem);
+\draw[arr, dashed] (ui) -- (sentry);
+\draw[arr] (store) -- (notif);
+\end{tikzpicture}
+\caption{Kiến trúc tổng thể: ứng dụng Android gọi backend NestJS chạy trên Azure App Service; dữ liệu lưu ở tệp JSON}
+\end{figure}
 
 \section{Phân hệ ứng dụng di động}
 Ứng dụng viết bằng Flutter (Dart), gồm các màn hình ghi việc, xem và sửa bản nháp, xác nhận, Top 3 và danh sách việc, gọi REST API của backend qua lớp \texttt{capture\_api}. \todo{Khoa: cấu trúc thư mục, điều hướng, thành phần chính}

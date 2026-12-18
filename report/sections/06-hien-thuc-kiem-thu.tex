@@ -25,7 +25,7 @@ Lần chạy đầu tìm ra hai lỗi: câu ``Mai đi khám, mốt đi chợ'' (
 \textbf{Hạn chế:} bộ câu do chính người sửa parser viết, nên kết quả sau khi sửa không phản ánh độ chính xác với câu thật của người dùng. Cần đo lại trên câu thật thu từ buổi kiểm thử người dùng. \todo{bổ sung số liệu trên câu thật}
 
 \section{Kiểm thử tự động}
-Backend có 27 bài kiểm thử (\texttt{npm test}), đều qua tại thời điểm viết (17/12/2026). Ứng dụng di động có 16 bài (\texttt{flutter test}), đều qua: 5 bài cho bộ lập lịch nhắc việc, 10 bài cho lưu cục bộ và hàng đợi ngoại tuyến, và 1 bài kiểm thử giao diện cho luồng ghi, sửa, lưu và hoàn thành việc. \todo{độ bao phủ mã nếu đo}
+Backend có 33 bài kiểm thử (\texttt{npm test}), đều qua tại thời điểm viết (18/12/2026). Ứng dụng di động có 23 bài (\texttt{flutter test}), đều qua: 5 bài cho bộ lập lịch nhắc việc, 11 bài cho lưu cục bộ, hàng đợi ngoại tuyến và lý do xếp hạng, 6 bài về khả năng tiếp cận (vùng chạm 48dp, nhãn đọc màn hình, độ tương phản, chữ phóng 200\%), và 1 bài kiểm thử giao diện cho luồng ghi, sửa, lưu và hoàn thành việc. \todo{độ bao phủ mã nếu đo}
 
 \section{Triển khai và phát hành}
 Backend được triển khai trên Azure App Service (\texttt{threenext-server}). Mỗi lần có commit vào nhánh \texttt{main} của repo \texttt{3next-server}, GitHub Actions cài thư viện, build, chạy \texttt{npm test} rồi triển khai. Repo \texttt{3next} có workflow riêng chạy \texttt{npm test} cho backend, \texttt{flutter analyze} và \texttt{flutter test} cho ứng dụng.

@@ -23,7 +23,16 @@ Lớp \texttt{OfflineStore} dùng \texttt{shared\_preferences} để lưu hai th
 Hàng đợi chỉ được gửi lại khi người dùng mở màn \emph{Việc của tôi} hoặc kéo để tải lại. Chưa có tác vụ chạy nền riêng cho việc này.
 
 \subsection{Giám sát lỗi}
-Ứng dụng dùng \texttt{sentry\_flutter}. Địa chỉ DSN được truyền lúc build bằng \texttt{--dart-define=SENTRY\_DSN}, để trống thì ứng dụng không gửi gì, nên khóa không nằm trong mã nguồn. Cấu hình tắt gửi thông tin cá nhân và ảnh màn hình, không đo hiệu năng, nên nội dung ghi chú của người dùng không bị gửi đi. \todo{Quân: chụp một lỗi thử hiện trên bảng điều khiển Sentry làm bằng chứng}
+Ứng dụng dùng \texttt{sentry\_flutter}. Địa chỉ DSN được truyền lúc build bằng \texttt{--dart-define=SENTRY\_DSN}, để trống thì ứng dụng không gửi gì, nên khóa không nằm trong mã nguồn. Cấu hình tắt gửi thông tin cá nhân và ảnh màn hình, không đo hiệu năng, nên nội dung ghi chú của người dùng không bị gửi đi.
+
+Nhóm đã kiểm tra bằng một lỗi thử có chủ ý, gửi từ bản debug chạy trên máy ảo ngày 18/12/2026. Lỗi hiện trên bảng điều khiển Sentry của project \texttt{3next-mobile} với tên \texttt{StateError}, dòng gây lỗi trong \texttt{main.dart}, ghi nhận 2 sự kiện (hai lần mở ứng dụng), môi trường \texttt{test}. Đây là lỗi thử, không phải lỗi của người dùng thật. Bản phát hành cho người dùng chưa gắn DSN trừ khi nhóm build lại có truyền \texttt{SENTRY\_DSN}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/sentry-dashboard.png}
+\caption{Lỗi thử hiện trên bảng điều khiển Sentry (project \texttt{3next-mobile})}
+\end{figure}
+
 
 \subsection{Nhập bằng giọng nói}
 Ứng dụng không tự thu âm. Khi người dùng chọn \textit{Giọng nói}, phần Flutter gọi sang mã Android gốc (Kotlin) qua một kênh \texttt{MethodChannel} tên \texttt{3next/speech}. Mã Kotlin mở màn hình nhận dạng giọng nói có sẵn của hệ thống bằng \texttt{RecognizerIntent}, đặt ngôn ngữ \texttt{vi-VN} và kiểu nói tự do. Kết quả là câu văn bản đầu tiên mà dịch vụ nhận dạng trả về.

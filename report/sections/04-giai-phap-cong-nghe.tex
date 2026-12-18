@@ -58,7 +58,7 @@ Lớp \texttt{OfflineStore} dùng \texttt{shared\_preferences} để lưu hai th
 Hàng đợi chỉ được gửi lại khi người dùng mở màn \emph{Việc của tôi} hoặc kéo để tải lại. Chưa có tác vụ chạy nền riêng cho việc này.
 
 \subsection{Giám sát lỗi}
-Ứng dụng dùng \texttt{sentry\_flutter}. Địa chỉ DSN được truyền lúc build bằng \texttt{-{}-dart-define=SENTRY\_\allowbreak DSN}, để trống thì ứng dụng không gửi gì, nên khóa không nằm trong mã nguồn. Cấu hình tắt gửi thông tin cá nhân và ảnh màn hình, không đo hiệu năng, nên nội dung ghi chú của người dùng không bị gửi đi.
+Ứng dụng dùng \texttt{sentry\_flutter}. Địa chỉ DSN được truyền lúc build bằng \texttt{-{}-dart-\allowbreak define=SENTRY\_\allowbreak DSN}, để trống thì ứng dụng không gửi gì, nên khóa không nằm trong mã nguồn. Cấu hình tắt gửi thông tin cá nhân và ảnh màn hình, không đo hiệu năng, nên nội dung ghi chú của người dùng không bị gửi đi.
 
 Nhóm đã kiểm tra bằng một lỗi thử có chủ ý, gửi từ bản debug chạy trên máy ảo ngày 18/12/2026. Lỗi hiện trên bảng điều khiển Sentry của project \texttt{3next-mobile} với tên \texttt{StateError}, dòng gây lỗi trong \texttt{main.dart}, ghi nhận 2 sự kiện (hai lần mở ứng dụng), môi trường \texttt{test}. Đây là lỗi thử, không phải lỗi của người dùng thật. Bản phát hành cho người dùng chưa gắn DSN trừ khi nhóm build lại có truyền \texttt{SENTRY\_DSN}.
 
@@ -92,7 +92,7 @@ Trên máy ảo, khi người dùng không nói gì, màn nhận dạng tự đ�
 Backend dùng NestJS với Swagger, gồm hai nhóm API là \texttt{Tasks} và \texttt{Captures}. Luồng chính: tạo capture, tách việc (\texttt{parse}), rồi xác nhận (\texttt{confirm}) để tạo task. Parser có hai chế độ: \texttt{local} (quy tắc chạy trên máy chủ) và \texttt{gemini} (gọi Gemini API). Thời gian tính theo múi giờ \texttt{Asia/Ho\_Chi\_Minh} và lưu dưới dạng UTC. Danh sách việc (\texttt{Task}) được lưu ra tệp JSON (\texttt{tasks.json}), ghi vào tệp tạm rồi đổi tên để tệp đang dùng không bị ghi dở, nên còn nguyên sau khi máy chủ khởi động lại. Ghi chú đang xử lý (\texttt{Capture}) chỉ nằm trong bộ nhớ, vì đó là trạng thái tạm của luồng tách việc, và ứng dụng tạo lại được nếu mất. Thư mục lưu lấy từ biến môi trường \texttt{DATA\_DIR}, mặc định là \texttt{/home/data} khi chạy trên Azure App Service. Không đặt thư mục thì dữ liệu chỉ ở trong bộ nhớ, như khi chạy kiểm thử. Máy chủ chạy trên Azure App Service (tên \texttt{threenext-server}). \todo{Thành: xác nhận dữ liệu còn sau khi khởi động lại App Service trên Azure, và cách xử lý khi máy chủ ngủ}
 
 \section{Công nghệ và thư viện}
-\begin{tabular}{|l|l|}
+\begin{tabular}{|l|>{\raggedright\arraybackslash}p{10.2cm}|}
 \hline
 \rowcolor{blue!12}\textbf{Thành phần} & \textbf{Công nghệ}\\
 \hline

@@ -4,38 +4,51 @@
 \section{Yêu cầu chức năng}
 Yêu cầu chức năng lấy từ các User Story trên wiki của dự án. Mỗi yêu cầu truy về một nhu cầu người dùng (N) và một tính năng MVP (F).
 
-\begin{longtable}{p{1.2cm}p{6.6cm}p{1.8cm}p{4.2cm}}
-\toprule
-\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Tính năng} & \textbf{Chấp nhận khi}\\
-\midrule
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{6.6cm}|>{\raggedright\arraybackslash}p{1.8cm}|>{\raggedright\arraybackslash}p{4.2cm}|}
+\hline
+\rowcolor{blue!12}\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Tính năng} & \textbf{Chấp nhận khi}\\
+\hline
 \endhead
 US1 & Người dùng gõ nhanh một câu chứa nhiều việc, không phải nhập từng trường & F1 (N1) & Nhập một câu nhiều việc và nhận danh sách ở bước xác nhận\\
+\hline
 US2 & Người dùng nói thay vì gõ để ghi việc ngay & F2 (N2) & Văn bản hiện ra để kiểm tra; nếu không nhận dạng được thì chuyển sang nhập chữ\\
+\hline
 US3 & Ứng dụng tự tách thành từng việc kèm hạn và mức ưu tiên & F3 (N1) & Mỗi việc có nội dung, hạn (có thể trống), ưu tiên; câu không có hạn thì không bị bịa hạn\\
+\hline
 US4 & Người dùng xem và sửa các việc vừa tách trước khi lưu & F4 (N4) & Sửa hoặc xóa từng việc trước khi lưu\\
+\hline
 US5 & Người dùng thấy đúng 3 việc nên làm tiếp theo, kèm lý do & F5 (N3, N4) & Tối đa 3 việc, mỗi việc có lý do xếp hạng, cho đổi thứ tự\\
+\hline
 US6 & Người dùng đánh dấu xong bằng một chạm & F6 (N3) & Việc xong biến khỏi Top 3 và Top 3 được xếp lại\\
+\hline
 US7 & Người dùng được nhắc khi có việc gấp sắp đến hạn & F7 (N5) & Có thông báo cho việc gấp hoặc sắp đến hạn; mở thông báo dẫn tới Top 3\\
+\hline
 US8 & Người dùng xem Top 3 ngay trên màn hình chính & F8 (N6) & Widget hiển thị Top 3 và cập nhật sau khi xác nhận hoặc hoàn thành\\
-\bottomrule
+\hline
 \end{longtable}
 
 Ngoài các story trên, nhóm đặt thêm hai yêu cầu phát sinh trong quá trình làm Bài tập lớn 3: hoàn tác sau khi đánh dấu xong, và giữ thao tác của người dùng khi mất mạng rồi gửi lại khi có mạng. Cả hai nằm trong phần xử lý lỗi và ngoại tuyến ở chương~4.
 
 \section{Yêu cầu phi chức năng}
-\begin{longtable}{p{3.2cm}p{10.4cm}}
-\toprule
-\textbf{Nhóm} & \textbf{Yêu cầu}\\
-\midrule
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{10.4cm}|}
+\hline
+\rowcolor{blue!12}\textbf{Nhóm} & \textbf{Yêu cầu}\\
+\hline
 \endhead
 Tương thích & Chạy trên Android 13 (API 33) trở lên theo yêu cầu của đề. Ứng dụng đặt \texttt{minSdk} 24 nên cài được trên máy cũ hơn, nhưng nhóm chỉ cam kết từ Android 13. Đã chạy thử trên máy ảo Android 13 (API 33), xem mục kiểm thử ở chương~6. Chưa thử trên máy Android 13 thật\\
+\hline
 Mất mạng & Mở lại ứng dụng khi không có mạng vẫn thấy danh sách việc gần nhất, đánh dấu xong vẫn được, và ghi chú mới không bị mất\\
+\hline
 Phản hồi & Việc tách một đoạn ghi chú phải xong trong thời gian người dùng còn chờ được; có trạng thái đang xử lý và có cách thử lại khi lỗi \todo{ghi số đo thời gian tách trên server thật nếu đo}\\
+\hline
 Tiếp cận & Vùng chạm tối thiểu 48dp, có nhãn cho trình đọc màn hình, độ tương phản đủ đọc, giao diện không vỡ khi chữ phóng 200\%. Đã có kiểm thử tự động cho các điểm này\\
+\hline
 Bảo mật và riêng tư & Giao tiếp với server qua HTTPS. Không lưu khóa bí mật trong ứng dụng. Công cụ giám sát lỗi không gửi thông tin định danh và không chụp màn hình. Chưa có đăng nhập, nên dữ liệu chưa tách theo người dùng (xem chương~4)\\
+\hline
 Độ tin cậy dữ liệu & Việc đã xác nhận được lưu bền ở server và không mất khi server khởi động lại \todo{xác nhận trên Azure}\\
+\hline
 Nhắc việc & Giờ nhắc tính theo múi giờ \texttt{Asia/Ho\_Chi\_Minh}, không nhắc việc đã xong hoặc đã qua giờ\\
-\bottomrule
+\hline
 \end{longtable}
 
 \section{Yêu cầu dữ liệu}

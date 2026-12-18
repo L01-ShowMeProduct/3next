@@ -9,15 +9,18 @@ Nhóm đo parser \texttt{local} bằng bộ 30 câu tiếng Việt (36 việc) t
 \begin{table}[H]
 \centering
 \caption{Độ chính xác của parser trên bộ 30 câu}
-\begin{tabular}{lcc}
-\toprule
-\textbf{Chỉ tiêu} & \textbf{Lần chạy đầu} & \textbf{Sau khi sửa lỗi}\\
-\midrule
+\begin{tabular}{|l|c|c|}
+\hline
+\rowcolor{blue!12}\textbf{Chỉ tiêu} & \textbf{Lần chạy đầu} & \textbf{Sau khi sửa lỗi}\\
+\hline
 Tách đúng số việc & 29/30 & 30/30\\
+\hline
 Hạn đúng & 35/36 & 36/36\\
+\hline
 Ưu tiên đúng & 3/3 & 3/3\\
+\hline
 Thời lượng đúng & 1/2 & 2/2\\
-\bottomrule
+\hline
 \end{tabular}
 \end{table}
 Lần chạy đầu tìm ra hai lỗi: câu ``Mai đi khám, mốt đi chợ'' (từ ``mốt'' chưa được hiểu là ngày kia) và ``Ôn thi 2 tiếng'' (chưa nhận thời lượng khi thiếu từ đứng trước). Cả hai đã được sửa.

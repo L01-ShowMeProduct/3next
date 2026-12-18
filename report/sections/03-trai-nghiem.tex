@@ -27,17 +27,22 @@ Mỗi việc trong Top 3 có một dòng lý do riêng, ví dụ ``Hạn trong 2
 \todo{chụp thêm màn hình lỗi khi tách việc thất bại và màn hình xin quyền micro trên máy thật, vì máy ảo không có micro}
 
 \section{Khác biệt giữa thiết kế Figma và bản triển khai}
-\begin{longtable}{p{4cm}p{4.8cm}p{4.8cm}}
-\toprule
-\textbf{Điểm} & \textbf{Thiết kế Figma} & \textbf{Bản triển khai}\\
-\midrule
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{4.8cm}|>{\raggedright\arraybackslash}p{4.8cm}|}
+\hline
+\rowcolor{blue!12}\textbf{Điểm} & \textbf{Thiết kế Figma} & \textbf{Bản triển khai}\\
+\hline
 \endhead
 Widget trên màn hình khóa & Có màn hình W02 & Không làm, vì điện thoại Android thường không có widget trên màn hình khóa\\
+\hline
 Chọn giọng nói & Có màn hình ``Đang ghi âm'' (G03) và ``Xem lại lời nói'' (G04) riêng & Dùng màn hình nhận dạng của hệ thống (Google); văn bản nhận dạng được điền thẳng vào ô nhập để sửa. \todo{lý do}\\
+\hline
 Xin quyền micro & Có màn hình giải thích lý do và màn hình khi bị từ chối (P01, P02) & Không có màn hình riêng; hộp xin quyền do hệ thống hiển thị. Quyền thông báo cũng dùng hộp của hệ thống. \todo{lý do}\\
+\hline
 Mất mạng & Nút ``Tách trên máy'' để tiếp tục khi không có kết nối (E03) & Không tách trên máy. Ghi chú được xếp hàng, hiện thẻ ``đang chờ tách việc'' và tự gửi khi có mạng; danh sách việc hiện bản lưu gần nhất kèm giờ lưu. \todo{lý do}\\
+\hline
 Lý do xếp hạng & Câu mẫu dạng ``Đến hạn sớm nhất hôm nay'' & Câu do backend tính từ hạn và ưu tiên, ví dụ ``Hạn trong 24 giờ tới, ưu tiên cao''. \todo{lý do}\\
+\hline
 Hoàn tác & Chưa thấy trong danh sách màn hình & Có thanh ``Hoàn tác'' sau khi đánh dấu xong. \todo{lý do}\\
-\bottomrule
+\hline
 \end{longtable}
 Chi tiết thiết kế đã trình bày ở case study Behance của Bài tập lớn 2, báo cáo này không nhắc lại.

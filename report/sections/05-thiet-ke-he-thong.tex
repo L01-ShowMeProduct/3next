@@ -2,40 +2,57 @@
 % Người phụ trách: Thành (CSDL, API), Quân (luồng dữ liệu).
 
 \section{Thiết kế API}
-\begin{tabularx}{\textwidth}{@{}l l X@{}}
-\toprule
-\textbf{Phương thức} & \textbf{Đường dẫn} & \textbf{Mô tả}\\
-\midrule
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\rowcolor{blue!12}\textbf{Phương thức} & \textbf{Đường dẫn} & \textbf{Mô tả}\\
+\hline
 GET & \texttt{/tasks} & Danh sách việc, lọc theo trạng thái, ưu tiên; \texttt{ranked=true} để xếp hạng\\
+\hline
 POST & \texttt{/tasks} & Tạo việc thủ công\\
+\hline
 PATCH & \texttt{/tasks/:id} & Sửa nội dung việc\\
+\hline
 PATCH & \texttt{/tasks/:id/status} & Đánh dấu hoàn thành hoặc mở lại\\
+\hline
 PATCH & \texttt{/tasks/reorder} & Đổi thứ tự thủ công\\
+\hline
 DELETE & \texttt{/tasks/:id} & Xóa việc\\
+\hline
 GET, POST & \texttt{/captures} & Danh sách, tạo capture mới\\
+\hline
 POST & \texttt{/captures/:id/parse} & Tách việc (\texttt{local} hoặc \texttt{gemini})\\
+\hline
 POST & \texttt{/captures/:id/confirm} & Lưu các việc đã chọn thành task\\
-\bottomrule
+\hline
 \end{tabularx}
 
 \section{Thiết kế cơ sở dữ liệu}
 Hệ thống không dùng cơ sở dữ liệu quan hệ, nên không có hình ERD. Có hai loại dữ liệu. \texttt{Task} được lưu ra tệp JSON, \texttt{Capture} chỉ ở trong bộ nhớ (xem chương 4). Các trường của \texttt{Task}:
 \begin{center}
-\begin{tabular}{@{}lll@{}}
-\toprule
-\textbf{Trường} & \textbf{Kiểu} & \textbf{Ý nghĩa}\\
-\midrule
+\begin{tabular}{|l|l|l|}
+\hline
+\rowcolor{blue!12}\textbf{Trường} & \textbf{Kiểu} & \textbf{Ý nghĩa}\\
+\hline
 \texttt{id} & chuỗi (UUID) & Mã việc\\
+\hline
 \texttt{title} & chuỗi & Tên việc\\
+\hline
 \texttt{due} & ISO 8601 UTC hoặc rỗng & Hạn, tính theo múi giờ \texttt{Asia/Ho\_Chi\_Minh}\\
+\hline
 \texttt{hasTime} & đúng/sai & Có giờ cụ thể hay chỉ có ngày\\
+\hline
 \texttt{priority} & \texttt{high}, \texttt{medium}, \texttt{low} & Mức ưu tiên\\
+\hline
 \texttt{minutes} & số hoặc rỗng & Thời lượng, chỉ khi câu nói nêu rõ\\
+\hline
 \texttt{status} & \texttt{open}, \texttt{done} & Trạng thái\\
+\hline
 \texttt{createdAt}, \texttt{completedAt} & ISO 8601 & Thời điểm tạo, hoàn thành\\
+\hline
 \texttt{sourceId} & chuỗi & Mã ghi chú đã sinh ra việc này\\
+\hline
 \texttt{manualOrder} & số hoặc rỗng & Thứ tự do người dùng tự sắp xếp\\
-\bottomrule
+\hline
 \end{tabular}
 \end{center}
 Danh sách xếp hạng (\texttt{GET /tasks?ranked=true}) trả thêm trường \texttt{reason}, không được lưu, giải thích vị trí của từng việc.

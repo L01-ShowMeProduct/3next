@@ -5,15 +5,20 @@
 \section{Các luồng sử dụng chính}
 Các ảnh dưới đây chụp từ bản debug chạy trên máy ảo Android (Pixel 6, Android 17, API 37). Danh sách việc trong ảnh là dữ liệu mẫu do nhóm tạo để minh họa, không phải dữ liệu của người dùng thật.
 
+Hình~\ref{fig:ghi-viec} minh họa luồng ghi việc từ màn hình ghi lại đến màn hình xác nhận:
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.3\textwidth]{figures/ui-1-ghi.png}\hfill
 \includegraphics[width=0.3\textwidth]{figures/ui-2-vidu.png}\hfill
 \includegraphics[width=0.3\textwidth]{figures/ui-3-xacnhan.png}
 \caption{Luồng ghi việc: màn hình ghi lại, nhập một đoạn có nhiều việc, rồi xác nhận từng việc đã tách (dữ liệu mẫu)}
+\label{fig:ghi-viec}
 \end{figure}
 
 Người dùng nhập hoặc nói một đoạn ngắn rồi bấm \textit{Tách công việc}. Ứng dụng tách thành từng việc kèm hạn và mức ưu tiên. Mỗi việc có nút sửa, và chỉ khi bấm \textit{Lưu} thì việc mới được tạo, nên người dùng luôn xem lại được trước khi lưu.
+
+Hình~\ref{fig:top3} minh họa màn hình Top 3, trạng thái mất mạng và hộp xin quyền thông báo:
 
 \begin{figure}[H]
 \centering
@@ -21,6 +26,7 @@ Người dùng nhập hoặc nói một đoạn ngắn rồi bấm \textit{Tách
 \includegraphics[width=0.3\textwidth]{figures/ui-5-matmang-hoantac.png}\hfill
 \includegraphics[width=0.3\textwidth]{figures/ui-6-quyen-thongbao.png}
 \caption{Top 3 kèm lý do xếp hạng; trạng thái mất mạng kèm thanh hoàn tác; hộp xin quyền thông báo (dữ liệu mẫu)}
+\label{fig:top3}
 \end{figure}
 
 Mỗi việc trong Top 3 có một dòng lý do riêng, ví dụ ``Hạn trong 24 giờ tới, ưu tiên cao''. Khi đánh dấu hoàn thành, một thanh ở cuối màn hình cho phép hoàn tác. Khi mất kết nối, ứng dụng hiện bản lưu gần nhất, báo rõ thời điểm lưu, giữ lại thao tác của người dùng và gửi lại khi có mạng. Quyền thông báo chỉ được xin khi người dùng vào màn hình việc, và từ chối quyền thì ứng dụng vẫn dùng được.
@@ -28,9 +34,11 @@ Mỗi việc trong Top 3 có một dòng lý do riêng, ví dụ ``Hạn trong 2
 \todo{chụp thêm màn hình lỗi khi tách việc thất bại và màn hình xin quyền micro trên máy thật, vì máy ảo không có micro}
 
 \section{Khác biệt giữa thiết kế Figma và bản triển khai}
+Bảng~\ref{tab:figma} so sánh thiết kế trên Figma với bản triển khai:
+
 \begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{4.8cm}|>{\raggedright\arraybackslash}p{4.8cm}|}
 \hline
-\rowcolor{blue!12}\textbf{Điểm} & \textbf{Thiết kế Figma} & \textbf{Bản triển khai}\\
+\textbf{Điểm} & \textbf{Thiết kế Figma} & \textbf{Bản triển khai}\\
 \hline
 \endhead
 Widget trên màn hình khóa & Có màn hình W02 & Không làm, vì điện thoại Android thường không có widget trên màn hình khóa\\
@@ -46,4 +54,6 @@ Lý do xếp hạng & Câu mẫu dạng ``Đến hạn sớm nhất hôm nay'' &
 Hoàn tác & Chưa thấy trong danh sách màn hình & Có thanh ``Hoàn tác'' sau khi đánh dấu xong. \todo{lý do}\\
 \hline
 \end{longtable}
+\captionof{table}{Khác biệt giữa thiết kế Figma và bản triển khai}
+\label{tab:figma}
 Chi tiết thiết kế đã trình bày ở case study Behance của Bài tập lớn 2, báo cáo này không nhắc lại.

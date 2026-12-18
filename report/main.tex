@@ -7,6 +7,10 @@
 \usepackage[vietnamese]{babel}
 \usepackage[a4paper,left=2.5cm,right=2.5cm,top=2.7cm,bottom=2.5cm,headheight=36pt]{geometry}
 \usepackage{graphicx,float,caption}
+\usepackage{chngcntr}
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+\captionsetup{font=normal,labelsep=colon,justification=centering,skip=8pt}
 \usepackage{booktabs,tabularx,array,longtable}
 \usepackage{enumitem}
 \usepackage[table]{xcolor}

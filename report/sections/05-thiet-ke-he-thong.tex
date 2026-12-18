@@ -3,9 +3,11 @@
 % Người phụ trách: Thành (CSDL, API), Quân (luồng dữ liệu).
 
 \section{Thiết kế API}
+Bảng~\ref{tab:api} liệt kê các API của backend:
+
 \begin{tabularx}{\textwidth}{|l|l|X|}
 \hline
-\rowcolor{blue!12}\textbf{Phương thức} & \textbf{Đường dẫn} & \textbf{Mô tả}\\
+\textbf{Phương thức} & \textbf{Đường dẫn} & \textbf{Mô tả}\\
 \hline
 GET & \texttt{/tasks} & Danh sách việc, lọc theo trạng thái, ưu tiên; \texttt{ranked=true} để xếp hạng\\
 \hline
@@ -26,13 +28,15 @@ POST & \texttt{/captures/:id/parse} & Tách việc (\texttt{local} hoặc \textt
 POST & \texttt{/captures/:id/confirm} & Lưu các việc đã chọn thành task\\
 \hline
 \end{tabularx}
+\captionof{table}{Danh sách API của backend}
+\label{tab:api}
 
 \section{Thiết kế cơ sở dữ liệu}
 Hệ thống không dùng cơ sở dữ liệu quan hệ, nên không có hình ERD. Có hai loại dữ liệu. \texttt{Task} được lưu ra tệp JSON, \texttt{Capture} chỉ ở trong bộ nhớ (xem chương 4). Các trường của \texttt{Task}:
 \begin{center}
 \begin{tabular}{|l|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{5.4cm}|}
 \hline
-\rowcolor{blue!12}\textbf{Trường} & \textbf{Kiểu} & \textbf{Ý nghĩa}\\
+\textbf{Trường} & \textbf{Kiểu} & \textbf{Ý nghĩa}\\
 \hline
 \texttt{id} & chuỗi (UUID) & Mã việc\\
 \hline
@@ -55,10 +59,14 @@ Hệ thống không dùng cơ sở dữ liệu quan hệ, nên không có hình 
 \texttt{manualOrder} & số hoặc rỗng & Thứ tự do người dùng tự sắp xếp\\
 \hline
 \end{tabular}
+\captionof{table}{Các trường của đối tượng Task}
+\label{tab:task}
 \end{center}
 Danh sách xếp hạng (\texttt{GET /tasks?ranked=true}) trả thêm trường \texttt{reason}, không được lưu, giải thích vị trí của từng việc.
 
 \section{Luồng xử lý chính}
+Hình~\ref{fig:tuan-tu} mô tả luồng xử lý chính từ khi ghi việc đến khi hiển thị Top 3:
+
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
@@ -88,5 +96,6 @@ Danh sách xếp hạng (\texttt{GET /tasks?ranked=true}) trả thêm trường 
 \draw[ret] (1,11.4) -- node[t]{hiển thị Top 3} (0,11.4);
 \end{tikzpicture}
 \caption{Luồng chính: từ ghi việc đến Top 3. Khi mất mạng ở bước gọi \texttt{POST /captures}, ghi chú được xếp hàng trên máy và gửi lại khi có mạng}
+\label{fig:tuan-tu}
 \end{figure}
 

@@ -5,9 +5,11 @@
 \section{Yêu cầu chức năng}
 Yêu cầu chức năng lấy từ các User Story trên wiki của dự án. Mỗi yêu cầu truy về một nhu cầu người dùng (N) và một tính năng MVP (F).
 
+Bảng~\ref{tab:yc-chuc-nang} trình bày các yêu cầu chức năng của hệ thống:
+
 \begin{longtable}{|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{6.6cm}|>{\raggedright\arraybackslash}p{1.8cm}|>{\raggedright\arraybackslash}p{4.2cm}|}
 \hline
-\rowcolor{blue!12}\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Tính năng} & \textbf{Chấp nhận khi}\\
+\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Tính năng} & \textbf{Chấp nhận khi}\\
 \hline
 \endhead
 US1 & Người dùng gõ nhanh một câu chứa nhiều việc, không phải nhập từng trường & F1 (N1) & Nhập một câu nhiều việc và nhận danh sách ở bước xác nhận\\
@@ -27,13 +29,17 @@ US7 & Người dùng được nhắc khi có việc gấp sắp đến hạn & F
 US8 & Người dùng xem Top 3 ngay trên màn hình chính & F8 (N6) & Widget hiển thị Top 3 và cập nhật sau khi xác nhận hoặc hoàn thành\\
 \hline
 \end{longtable}
+\captionof{table}{Yêu cầu chức năng của hệ thống}
+\label{tab:yc-chuc-nang}
 
 Ngoài các story trên, nhóm đặt thêm hai yêu cầu phát sinh trong quá trình làm Bài tập lớn 3: hoàn tác sau khi đánh dấu xong, và giữ thao tác của người dùng khi mất mạng rồi gửi lại khi có mạng. Cả hai nằm trong phần xử lý lỗi và ngoại tuyến ở chương~4.
 
 \section{Yêu cầu phi chức năng}
+Bảng~\ref{tab:yc-phi-chuc-nang} trình bày các yêu cầu phi chức năng của hệ thống:
+
 \begin{longtable}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{10.4cm}|}
 \hline
-\rowcolor{blue!12}\textbf{Nhóm} & \textbf{Yêu cầu}\\
+\textbf{Nhóm} & \textbf{Yêu cầu}\\
 \hline
 \endhead
 Tương thích & Chạy trên Android 13 (API 33) trở lên theo yêu cầu của đề. Ứng dụng đặt \texttt{minSdk} 24 nên cài được trên máy cũ hơn, nhưng nhóm chỉ cam kết từ Android 13. Đã chạy thử trên máy ảo Android 13 (API 33), xem mục kiểm thử ở chương~6. Chưa thử trên máy Android 13 thật\\
@@ -51,6 +57,8 @@ Bảo mật và riêng tư & Giao tiếp với server qua HTTPS. Không lưu kh�
 Nhắc việc & Giờ nhắc tính theo múi giờ \texttt{Asia/Ho\_Chi\_Minh}, không nhắc việc đã xong hoặc đã qua giờ\\
 \hline
 \end{longtable}
+\captionof{table}{Yêu cầu phi chức năng của hệ thống}
+\label{tab:yc-phi-chuc-nang}
 
 \section{Yêu cầu dữ liệu}
 Ứng dụng làm việc với hai loại dữ liệu chính. \textbf{Capture}: đoạn văn người dùng nhập, kèm chế độ nhập (chữ hoặc giọng nói) và các việc đề xuất sau khi tách. \textbf{Task}: một việc đã xác nhận, gồm tiêu đề, hạn (UTC), có giờ cụ thể hay không, mức ưu tiên, thời lượng ước tính, trạng thái và thứ tự thủ công.

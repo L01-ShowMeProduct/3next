@@ -9,10 +9,11 @@
 Nhóm đo parser \texttt{local} bằng bộ 30 câu tiếng Việt (36 việc) trong \texttt{backend/test/accuracy}. Kết quả mong đợi do người viết tay, thời điểm tham chiếu cố định.
 \begin{table}[H]
 \centering
-\caption{Độ chính xác của parser trên bộ 30 câu}
+Bảng~\ref{tab:parser} trình bày kết quả đo trên bộ 30 câu, trước và sau khi sửa lỗi:
+
 \begin{tabular}{|l|c|c|}
 \hline
-\rowcolor{blue!12}\textbf{Chỉ tiêu} & \textbf{Lần chạy đầu} & \textbf{Sau khi sửa lỗi}\\
+\textbf{Chỉ tiêu} & \textbf{Lần chạy đầu} & \textbf{Sau khi sửa lỗi}\\
 \hline
 Tách đúng số việc & 29/30 & 30/30\\
 \hline
@@ -23,6 +24,8 @@ Hạn đúng & 35/36 & 36/36\\
 Thời lượng đúng & 1/2 & 2/2\\
 \hline
 \end{tabular}
+\caption{Độ chính xác của parser trên bộ 30 câu}
+\label{tab:parser}
 \end{table}
 Lần chạy đầu tìm ra hai lỗi: câu ``Mai đi khám, mốt đi chợ'' (từ ``mốt'' chưa được hiểu là ngày kia) và ``Ôn thi 2 tiếng'' (chưa nhận thời lượng khi thiếu từ đứng trước). Cả hai đã được sửa.
 
@@ -33,10 +36,13 @@ Backend có 33 bài kiểm thử (\texttt{npm test}), đều qua tại thời đ
 
 \paragraph{Kiểm tra trên Android 13.} Ngày 18/12/2026 nhóm chạy bản debug trên máy ảo Pixel 6 chạy Android 13 (API 33, image Google APIs). Kết quả: ứng dụng khởi động và hiển thị đúng; Android 13 hiện hộp xin quyền thông báo (\texttt{POST\_NOTIFICATIONS}) khi người dùng vào màn hình việc, và sau khi cấp quyền thì hệ thống ghi nhận quyền đã cấp; với việc có hạn, hệ thống đã đặt báo thức nhắc việc cho ứng dụng; bộ widget Top 3 được đăng ký với hệ thống. Nhóm chưa tự thêm widget lên màn hình chính của máy ảo và chưa chờ đến giờ để thấy thông báo hiện ra, nên hai việc này chưa kiểm chứng trực quan. Đây là máy ảo, chưa phải máy thật. \todo{kiểm tra thêm widget và thông báo hiện ra trên máy thật}
 
+Hình~\ref{fig:a13} minh họa hộp xin quyền thông báo trên Android 13:
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.3\textwidth]{figures/a13-2-quyen-thongbao.png}
 \caption{Hộp xin quyền thông báo trên máy ảo Android 13}
+\label{fig:a13}
 \end{figure}
 
 \section{Triển khai và phát hành}

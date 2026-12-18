@@ -34,7 +34,15 @@ Văn bản nhận dạng được đưa vào ô nhập để người dùng đ�
 
 Các tình huống lỗi được xử lý như sau. Người dùng đóng màn hình nhận dạng hoặc không nói gì thì ô nhập giữ nguyên và không báo lỗi. Máy không có dịch vụ nhận dạng hoặc không mở được nó thì hiện thông báo ``Bạn có thể nhập văn bản'' để người dùng chuyển sang gõ. Mất mạng khi tách việc thì ghi chú giọng nói được xếp hàng như ghi chú gõ tay và vẫn giữ cờ giọng nói.
 
-\todo{ảnh màn hình nhận dạng giọng nói và hộp xin quyền micro trên máy thật; nếu có thì ghi số lần nhận dạng đúng và sai trong buổi test}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.3\textwidth]{figures/ui-7-giong-noi.png}
+\caption{Màn hình nhận dạng giọng nói của hệ thống, đặt tiếng Việt (chụp trên máy ảo)}
+\end{figure}
+
+Trên máy ảo, khi người dùng không nói gì, màn nhận dạng tự đóng, ô nhập giữ nguyên và ứng dụng không báo lỗi. Máy ảo không có micro nên nhóm chưa thử nhận dạng thật.
+
+\todo{thử nói trên điện thoại thật, chụp hộp xin quyền micro và kết quả nhận dạng; nếu có đo thì ghi số lần nhận dạng đúng và sai}
 
 \section{Phân hệ Backend}
 Backend dùng NestJS với Swagger, gồm hai nhóm API là \texttt{Tasks} và \texttt{Captures}. Luồng chính: tạo capture, tách việc (\texttt{parse}), rồi xác nhận (\texttt{confirm}) để tạo task. Parser có hai chế độ: \texttt{local} (quy tắc chạy trên máy chủ) và \texttt{gemini} (gọi Gemini API). Thời gian tính theo múi giờ \texttt{Asia/Ho\_Chi\_Minh} và lưu dưới dạng UTC. Danh sách việc (\texttt{Task}) được lưu ra tệp JSON (\texttt{tasks.json}), ghi vào tệp tạm rồi đổi tên để tệp đang dùng không bị ghi dở, nên còn nguyên sau khi máy chủ khởi động lại. Ghi chú đang xử lý (\texttt{Capture}) chỉ nằm trong bộ nhớ, vì đó là trạng thái tạm của luồng tách việc, và ứng dụng tạo lại được nếu mất. Thư mục lưu lấy từ biến môi trường \texttt{DATA\_DIR}, mặc định là \texttt{/home/data} khi chạy trên Azure App Service. Không đặt thư mục thì dữ liệu chỉ ở trong bộ nhớ, như khi chạy kiểm thử. Máy chủ chạy trên Azure App Service (tên \texttt{threenext-server}). \todo{Thành: xác nhận dữ liệu còn sau khi khởi động lại App Service trên Azure, và cách xử lý khi máy chủ ngủ}

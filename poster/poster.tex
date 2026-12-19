@@ -1,0 +1,78 @@
+% !TeX program = pdflatex
+\documentclass[10pt]{article}
+\usepackage[a0paper,margin=30mm]{geometry}
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+\usepackage{lmodern}
+\usepackage{anyfontsize}
+\usepackage{graphicx,xcolor,tikz,qrcode,microtype,enumitem}
+\definecolor{ink}{HTML}{152F57}
+\definecolor{blue}{HTML}{2563EB}
+\definecolor{soft}{HTML}{EAF3FF}
+\definecolor{mint}{HTML}{34B9A5}
+\definecolor{muted}{HTML}{4A5D78}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand{\Hd}[1]{{\fontsize{72}{84}\selectfont\bfseries\color{blue}#1}\par\vspace{9mm}}
+\newcommand{\body}{\fontsize{52}{68}\selectfont\color{ink}}
+\setlist[itemize]{leftmargin=18mm,itemsep=5mm,topsep=0mm,label={\color{mint}\textbullet}}
+\newcommand{\step}[2]{\noindent\begin{tikzpicture}[baseline=-2mm]\node[circle,fill=blue,text=white,minimum size=17mm,font=\fontsize{36}{40}\bfseries] {#1};\end{tikzpicture}\hspace{5mm}#2\par\vspace{6mm}}
+\begin{document}\color{ink}
+\begin{tikzpicture}[remember picture,overlay]
+\fill[blue] (current page.north west) rectangle ([yshift=-190mm]current page.north east);
+\end{tikzpicture}
+\vspace*{-4mm}
+\begin{minipage}[c]{0.13\textwidth}\includegraphics[width=\linewidth]{logo.png}\end{minipage}\hfill
+\begin{minipage}[c]{0.84\textwidth}\color{white}
+{\fontsize{150}{160}\selectfont\bfseries 3Next}\\[4mm]
+{\fontsize{60}{72}\selectfont Nói một câu. Biết ngay 3 việc cần làm tiếp.}\\[2mm]
+{\fontsize{38}{48}\selectfont Trợ lý ghi nhanh và sắp xếp việc cần làm cho sinh viên, trên Android}
+\end{minipage}
+
+\vspace{70mm}
+\begin{minipage}[t]{0.31\textwidth}\body
+\Hd{Vấn đề}
+Sinh viên phải nhớ cùng lúc bài tập, họp nhóm, hạn nộp và việc cá nhân. Việc nằm rải rác trong tin nhắn và ghi chú, nên dễ quên và khó biết nên làm gì trước.
+
+\vspace{14mm}
+\Hd{3Next giúp gì}
+Bạn chỉ cần gõ hoặc nói điều đang nghĩ. 3Next tách thành từng việc, nhận ra hạn và mức quan trọng, rồi chỉ ra \textbf{3 việc nên làm tiếp}.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}\body
+\Hd{Cách dùng}
+\step{1}{\textbf{Ghi nhanh} bằng chữ hoặc giọng nói tiếng Việt}
+\step{2}{\textbf{Kiểm tra lại} các việc được tách, sửa nếu cần}
+\step{3}{\textbf{Làm theo Top 3}, nhận nhắc việc khi gần hạn}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}\body
+\Hd{Tính năng chính}
+\begin{itemize}
+\item Tách nhiều việc, ngày giờ và mức ưu tiên từ một câu
+\item Top 3 kèm lý do xếp hạng
+\item Nhập bằng giọng nói, không lưu âm thanh
+\item Thông báo nhắc việc và widget
+\item Dùng được khi mất mạng
+\end{itemize}
+\end{minipage}
+
+\vspace{34mm}
+\noindent\begin{tikzpicture}
+\fill[soft,rounded corners=10mm] (0,0) rectangle (\textwidth,520mm);
+\node[anchor=north west,inner sep=0] at (14mm,-0mm) {};
+\node[anchor=north west,text=blue,font=\fontsize{56}{64}\selectfont\bfseries] at (16mm,510mm) {Giao diện ứng dụng};
+\foreach \f/\c [count=\i from 0] in {ui-1-ghi/Ghi nhanh,ui-3-xacnhan/Kiểm tra lại,ui-4-top3/Top 3 việc tiếp theo,ui-7-giong-noi/Giọng nói}{
+  \node[anchor=north west,inner sep=0] at ({16mm+\i*147mm},470mm) {\includegraphics[height=318mm]{\f.jpg}};
+  \node[anchor=north,text=ink,font=\fontsize{30}{36}\selectfont] at ({16mm+\i*147mm+71mm},146mm) {\c};
+}
+\node[anchor=south west,text=muted,font=\fontsize{26}{30}\selectfont] at (16mm,12mm) {Ảnh chụp trên máy ảo Android, dữ liệu mẫu};
+\node[anchor=center,inner sep=0] at (\textwidth-90mm,330mm) {\qrcode[height=165mm]{https://l01-showmeproduct.github.io/3next/}};
+\node[anchor=north,text=blue,font=\fontsize{46}{54}\selectfont\bfseries,align=center] at (\textwidth-90mm,236mm) {Quét để tải về};
+\node[anchor=north,text=ink,font=\fontsize{28}{34}\selectfont,align=center,text width=170mm] at (\textwidth-90mm,196mm) {Android 13 trở lên\\ \texttt{l01-showmeproduct.github.io/3next}};
+\end{tikzpicture}
+
+\vfill
+\noindent{\fontsize{32}{42}\selectfont\color{muted}
+\textbf{Nhóm L01 · Show Me Product}: Ngô Quý Chính, Phạm Nguyễn Đăng Khoa, Bùi Trung Quân, Phạm Tấn Thành \\[2mm]
+Môn CO3043, Trường Đại học Bách khoa, ĐHQG-HCM · GVHD: Hoàng Lê Hải Thanh}
+\end{document}

@@ -8,7 +8,7 @@ Nhóm dùng GitHub Organization \texttt{L01-ShowMeProduct} với hai repo: \text
 Quy ước làm việc đang dùng:
 \begin{itemize}
 \item Commit viết theo dạng \texttt{feat}, \texttt{fix}, \texttt{docs} kèm phạm vi, ví dụ \texttt{fix(mobile): \ldots}.
-\item Mã được tích hợp vào nhánh \texttt{main}. Repo có quy tắc yêu cầu pull request và một lượt review, nhưng quản trị viên được phép bỏ qua, nên một số thay đổi nhỏ được đẩy thẳng lên \texttt{main}.
+\item Mã được tích hợp vào nhánh \texttt{main}. Repo có quy tắc yêu cầu pull request và một lượt review, nhưng quản trị viên được phép bỏ qua, nên một số thay đổi nhỏ được đẩy thẳng lên \texttt{main}. Pull request \#52 (sửa lỗi khởi động bản release) được duyệt rồi gộp. Pull request \#51 (thêm workflow kiểm thử tự động) do chính người tạo thì không tự duyệt được, nên được gộp bằng quyền bỏ qua của quản trị viên sau khi hai job kiểm thử đã đạt.
 \item Từ Bài tập lớn 3, repo \texttt{3next} có GitHub Actions chạy kiểm thử backend, \texttt{flutter analyze} và \texttt{flutter test} cho mỗi pull request. Repo \texttt{3next-server} tự build, kiểm thử và triển khai lên Azure mỗi khi có thay đổi trên \texttt{main}.
 \item Backend được viết ở repo \texttt{3next} rồi chép sang \texttt{3next-server} để triển khai; hai nơi phải giữ giống nhau.
 \end{itemize}

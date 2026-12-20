@@ -34,7 +34,16 @@ Lần chạy đầu tìm ra hai lỗi: câu ``Mai đi khám, mốt đi chợ'' (
 \section{Kiểm thử tự động}
 Backend có 33 bài kiểm thử (\texttt{npm test}), đều qua tại thời điểm viết (18/12/2026). Ứng dụng di động có 23 bài (\texttt{flutter test}), đều qua: 5 bài cho bộ lập lịch nhắc việc, 11 bài cho lưu cục bộ, hàng đợi ngoại tuyến và lý do xếp hạng, 6 bài về khả năng tiếp cận (vùng chạm 48dp, nhãn đọc màn hình, độ tương phản, chữ phóng 200\%), và 1 bài kiểm thử giao diện cho luồng ghi, sửa, lưu và hoàn thành việc. \todo{độ bao phủ mã nếu đo}
 
-\paragraph{Kiểm tra trên Android 13.} Ngày 18/12/2026 nhóm chạy bản debug trên máy ảo Pixel 6 chạy Android 13 (API 33, image Google APIs). Kết quả: ứng dụng khởi động và hiển thị đúng; Android 13 hiện hộp xin quyền thông báo (\texttt{POST\_NOTIFICATIONS}) khi người dùng vào màn hình việc, và sau khi cấp quyền thì hệ thống ghi nhận quyền đã cấp; với việc có hạn, hệ thống đã đặt báo thức nhắc việc cho ứng dụng; bộ widget Top 3 được đăng ký với hệ thống. Nhóm chưa tự thêm widget lên màn hình chính của máy ảo và chưa chờ đến giờ để thấy thông báo hiện ra, nên hai việc này chưa kiểm chứng trực quan. Đây là máy ảo, chưa phải máy thật. \todo{kiểm tra thêm widget và thông báo hiện ra trên máy thật}
+\paragraph{Kiểm tra trên Android 13.} Ngày 18/12/2026 nhóm chạy bản debug trên máy ảo Pixel 6 chạy Android 13 (API 33, image Google APIs). Kết quả: ứng dụng khởi động và hiển thị đúng; Android 13 hiện hộp xin quyền thông báo (\texttt{POST\_NOTIFICATIONS}) khi người dùng vào màn hình việc, và sau khi cấp quyền thì hệ thống ghi nhận quyền đã cấp; với việc có hạn, hệ thống đã đặt báo thức nhắc việc cho ứng dụng; bộ widget Top 3 được đăng ký với hệ thống. Ngày 20/12/2026 nhóm kiểm tra tiếp trên cùng cấu hình máy ảo: thêm được widget Top 3 lên màn hình chính, widget hiện ba việc; bấm hoàn thành ngay trên widget thì backend ghi nhận việc đã xong và widget đưa việc kế tiếp lên; thông báo ``Sắp đến hạn'' hiện ra trước hạn một giờ (Hình~\ref{fig:a13-widget}). Đây là máy ảo, chưa phải máy thật. \todo{kiểm tra thêm widget và thông báo trên máy thật}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.3\textwidth]{figures/a13-widget.png}\hfill
+\includegraphics[width=0.3\textwidth]{figures/a13-widget-xong.png}\hfill
+\includegraphics[width=0.3\textwidth]{figures/a13-thong-bao.png}
+\caption{Widget Top 3 trước và sau khi hoàn thành một việc; thông báo nhắc việc trên Android 13}
+\label{fig:a13-widget}
+\end{figure}
 
 Hình~\ref{fig:a13} minh họa hộp xin quyền thông báo trên Android 13:
 

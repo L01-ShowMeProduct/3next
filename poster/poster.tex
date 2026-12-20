@@ -55,7 +55,7 @@
 }
 % ---------- tinh nang
 \node[anchor=west,text=blue,font=\fontsize{50}{56}\selectfont\bfseries] at (50,570) {Tính năng chính};
-\foreach \i/\ttl [evaluate=\i as \cc using {mod(\i-1,3)}, evaluate=\i as \rr using {int((\i-1)/3)}] in {1/{Tách nhiều việc, ngày giờ và ưu tiên từ một câu},2/{Top 3 việc tiếp theo kèm lý do xếp hạng},3/{Nhập bằng giọng nói, không lưu âm thanh},4/{Thông báo nhắc việc và widget Top 3},5/{Dùng được khi mất mạng, tự gửi lại khi có mạng},6/{Phát hành cho Android 13 trở lên}}{
+\foreach \i/\ttl [evaluate=\i as \cc using {mod(\i-1,3)}, evaluate=\i as \rr using {int((\i-1)/3)}] in {1/{Tách nhiều việc, ngày giờ và ưu tiên từ một câu},2/{Top 3 việc tiếp theo kèm lý do xếp hạng},3/{Nhập bằng giọng nói, không lưu âm thanh},4/{Thông báo nhắc việc và widget Top 3},5/{Dùng được khi mất mạng, giữ lại ghi chú để tách sau},6/{Phát hành cho Android 13 trở lên}}{
  \pgfmathsetmacro{\x}{50+\cc*249}\pgfmathsetmacro{\y}{545-\rr*50}
  \fill[white,rounded corners=6mm,blur shadow={shadow blur steps=8,shadow yshift=-2mm,shadow blur radius=3mm,shadow opacity=15}] (\x,\y-42) rectangle (\x+235,\y);
  \fill[mint] (\x+22,\y-21) circle (8);

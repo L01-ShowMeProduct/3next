@@ -44,7 +44,11 @@ Hình~\ref{fig:kien-truc} mô tả các thành phần của hệ thống và hư
 \end{figure}
 
 \section{Phân hệ ứng dụng di động}
-Ứng dụng viết bằng Flutter (Dart), gồm các màn hình ghi việc, xem và sửa bản nháp, xác nhận, Top 3 và danh sách việc, gọi REST API của backend qua lớp \texttt{capture\_api}. \todo{Khoa: cấu trúc thư mục, điều hướng, thành phần chính}
+Ứng dụng viết bằng Flutter (Dart), gồm các màn hình ghi việc, xem và sửa bản nháp, xác nhận, Top 3 và danh sách việc, gọi REST API của backend qua lớp \texttt{capture\_api}.
+
+\paragraph{Cấu trúc thư mục.} Mã nguồn trong \texttt{mobile/lib} chia theo vai trò. Thư mục \texttt{screens} chứa ba màn hình: ghi việc (\texttt{QuickCaptureFlow}), xem và sửa bản nháp (\texttt{ReviewCapture}) và \emph{Việc của tôi} (\texttt{TasksScreen}). Thư mục \texttt{services} chứa lớp gọi API (\texttt{CaptureApi}), lưu cục bộ (\texttt{OfflineStore}), lập lịch và phát thông báo nhắc việc (\texttt{ReminderPlanner}, \texttt{ReminderService}) và cầu nối tới widget (\texttt{WidgetBridge}). Thư mục \texttt{widgets} gom các thành phần giao diện dùng chung như khung màn hình, nút, thẻ, nhãn ưu tiên và bảng màu. Phần phụ thuộc nền tảng, gồm nhận dạng giọng nói và widget Top 3, được viết bằng mã gốc và gọi qua \texttt{MethodChannel}.
+
+\paragraph{Điều hướng.} Ứng dụng dùng \texttt{Navigator} mặc định của Flutter. Màn hình ghi việc là màn hình gốc. Sau khi tách việc, ứng dụng mở màn hình bản nháp; khi người dùng lưu thành công, màn hình này đóng lại và ứng dụng mở \emph{Việc của tôi}. Việc sửa một bản nháp diễn ra trong tấm trượt từ dưới lên, không chuyển màn hình. Thanh dưới cùng cho phép chuyển giữa \emph{Ghi lại} và \emph{Việc của tôi}.
 
 \section{Luồng dữ liệu, quản lý trạng thái và lưu trữ}
 Ứng dụng không dùng thư viện quản lý trạng thái riêng. Mỗi màn hình giữ trạng thái bằng \texttt{StatefulWidget} và gọi \texttt{CaptureApi}. Màn hình ghi việc giữ bản ghi đang xử lý, màn hình \emph{Việc của tôi} giữ hai danh sách là toàn bộ việc và việc đã xếp hạng do máy chủ trả về.

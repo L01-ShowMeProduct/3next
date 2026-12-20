@@ -31,7 +31,17 @@ Hình~\ref{fig:top3} minh họa màn hình Top 3, trạng thái mất mạng và
 
 Mỗi việc trong Top 3 có một dòng lý do riêng, ví dụ ``Hạn trong 24 giờ tới, ưu tiên cao''. Khi đánh dấu hoàn thành, một thanh ở cuối màn hình cho phép hoàn tác. Khi mất kết nối, ứng dụng hiện bản lưu gần nhất, báo rõ thời điểm lưu, giữ lại thao tác của người dùng và gửi lại khi có mạng. Quyền thông báo chỉ được xin khi người dùng vào màn hình việc, và từ chối quyền thì ứng dụng vẫn dùng được.
 
-\todo{chụp thêm màn hình lỗi khi tách việc thất bại và màn hình xin quyền micro trên máy thật, vì máy ảo không có micro}
+Hình~\ref{fig:loi-giong-noi} chụp trên máy ảo Android 13 (Pixel 6, API 33), gồm trạng thái khi tách việc lúc mất mạng và hộp nhận dạng giọng nói của hệ thống:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.3\textwidth]{figures/a13-loi-mat-mang.png}\hspace{0.05\textwidth}
+\includegraphics[width=0.3\textwidth]{figures/a13-giong-noi.png}
+\caption{Ghi chú được giữ lại khi mất mạng; hộp nhận dạng giọng nói tiếng Việt của hệ thống}
+\label{fig:loi-giong-noi}
+\end{figure}
+
+Ứng dụng không tự xin quyền micro vì việc thu âm do dịch vụ nhận dạng của hệ thống đảm nhận, nên không có hộp xin quyền riêng của 3Next. \todo{nói thử một câu trên máy thật để kiểm tra kết quả nhận dạng}
 
 \section{Khác biệt giữa thiết kế Figma và bản triển khai}
 Bảng~\ref{tab:figma} so sánh thiết kế trên Figma với bản triển khai:
@@ -43,15 +53,15 @@ Bảng~\ref{tab:figma} so sánh thiết kế trên Figma với bản triển kha
 \endhead
 Widget trên màn hình khóa & Có màn hình W02 & Không làm, vì điện thoại Android thường không có widget trên màn hình khóa\\
 \hline
-Chọn giọng nói & Có màn hình ``Đang ghi âm'' (G03) và ``Xem lại lời nói'' (G04) riêng & Dùng màn hình nhận dạng của hệ thống (Google); văn bản nhận dạng được điền thẳng vào ô nhập để sửa. \todo{lý do}\\
+Chọn giọng nói & Có màn hình ``Đang ghi âm'' (G03) và ``Xem lại lời nói'' (G04) riêng & Dùng màn hình nhận dạng của hệ thống (Google); văn bản nhận dạng được điền thẳng vào ô nhập để sửa. Lý do: tận dụng dịch vụ nhận dạng tiếng Việt có sẵn trên máy, không phải tự xử lý âm thanh, và người dùng vẫn xem lại được văn bản trước khi tách việc.\\
 \hline
-Xin quyền micro & Có màn hình giải thích lý do và màn hình khi bị từ chối (P01, P02) & Không có màn hình riêng; hộp xin quyền do hệ thống hiển thị. Quyền thông báo cũng dùng hộp của hệ thống. \todo{lý do}\\
+Xin quyền micro & Có màn hình giải thích lý do và màn hình khi bị từ chối (P01, P02) & Không có màn hình riêng. Ứng dụng không khai báo quyền ghi âm, việc thu âm do dịch vụ nhận dạng của hệ thống đảm nhận. Quyền thông báo dùng hộp của hệ thống. Lý do: chỉ xin quyền ứng dụng thật sự cần, và không lặp lại giao diện hệ thống đã có.\\
 \hline
-Mất mạng & Nút ``Tách trên máy'' để tiếp tục khi không có kết nối (E03) & Không tách trên máy. Ghi chú được xếp hàng, hiện thẻ ``đang chờ tách việc'' và tự gửi khi có mạng; danh sách việc hiện bản lưu gần nhất kèm giờ lưu. \todo{lý do}\\
+Mất mạng & Nút ``Tách trên máy'' để tiếp tục khi không có kết nối (E03) & Không tách trên máy. Ghi chú được xếp hàng, hiện thẻ ``đang chờ tách việc'' để người dùng bấm \textit{Dùng lại} khi có mạng; danh sách việc hiện bản lưu gần nhất kèm giờ lưu. Lý do: bộ phân tích câu chỉ có ở backend, và người dùng phải được xem và sửa trước khi lưu.\\
 \hline
-Lý do xếp hạng & Câu mẫu dạng ``Đến hạn sớm nhất hôm nay'' & Câu do backend tính từ hạn và ưu tiên, ví dụ ``Hạn trong 24 giờ tới, ưu tiên cao''. \todo{lý do}\\
+Lý do xếp hạng & Câu mẫu dạng ``Đến hạn sớm nhất hôm nay'' & Câu do backend tính từ hạn và ưu tiên, ví dụ ``Hạn trong 24 giờ tới, ưu tiên cao''. Lý do: câu giải thích được tính cùng nơi với thứ tự xếp hạng nên không lệch với thứ tự đang hiển thị.\\
 \hline
-Hoàn tác & Chưa thấy trong danh sách màn hình & Có thanh ``Hoàn tác'' sau khi đánh dấu xong. \todo{lý do}\\
+Hoàn tác & Chưa thấy trong danh sách màn hình & Có thanh ``Hoàn tác'' sau khi đánh dấu xong. Lý do: chỉ cần một chạm để hoàn thành nên dễ bấm nhầm.\\
 \hline
 \end{longtable}
 \captionof{table}{Khác biệt giữa thiết kế Figma và bản triển khai}

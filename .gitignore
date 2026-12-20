@@ -7,3 +7,8 @@ Thumbs.db
 # Env & secrets
 .env
 *.key
+poster/*.aux
+poster/*.log
+poster/*.fls
+poster/*.fdb_latexmk
+poster/*.out

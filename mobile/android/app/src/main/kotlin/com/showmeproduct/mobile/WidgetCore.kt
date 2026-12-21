@@ -24,6 +24,7 @@ data class TopTask(
     val priority: String,
     /** false nếu hạn chỉ có ngày, không có giờ cụ thể. */
     val hasTime: Boolean = true,
+    val reason: String = "",
 )
 
 object TopTaskParser {
@@ -34,6 +35,7 @@ object TopTaskParser {
             val t = tasks.getJSONObject(i)
             TopTask(
                 id = t.getString("id"),
+                reason = t.optString("reason", ""),
                 title = t.getString("title"),
                 deadline = if (t.isNull("due")) null else t.getString("due"),
                 priority = t.optString("priority", "medium"),
@@ -47,6 +49,7 @@ object TopTaskParser {
             array.put(
                 JSONObject()
                     .put("id", t.id)
+                    .put("reason", t.reason)
                     .put("title", t.title)
                     .put("deadline", t.deadline ?: JSONObject.NULL)
                     .put("priority", t.priority)
@@ -61,6 +64,7 @@ object TopTaskParser {
             val t = array.getJSONObject(i)
             TopTask(
                 id = t.getString("id"),
+                reason = t.optString("reason", ""),
                 title = t.getString("title"),
                 deadline = if (t.isNull("deadline")) null else t.getString("deadline"),
                 priority = t.optString("priority", "medium"),
@@ -88,6 +92,7 @@ object WidgetApi {
 
     // Máy chủ có thể mất vài chục giây để thức dậy lần đầu.
     private val client: OkHttpClient = OkHttpClient.Builder()
+        .followRedirects(false)
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(70, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
@@ -100,7 +105,10 @@ object WidgetApi {
             method == "POST" || method == "PATCH" -> "".toRequestBody(JSON)
             else -> null
         }
-        val request = Request.Builder().url(url).header("Accept", "application/json").method(method, requestBody).build()
+        val request = Request.Builder().url(url)
+            .header("Authorization", "Bearer ${Installation.token}")
+            .header("Accept", "application/json")
+            .method(method, requestBody).build()
         client.newCall(request).execute().use { response ->
             val text = response.body?.string().orEmpty()
             if (!response.isSuccessful) {
@@ -111,10 +119,10 @@ object WidgetApi {
     }
 
     fun top(baseUrl: String, limit: Int): List<TopTask> =
-        TopTaskParser.parse(request("GET", "$baseUrl/tasks?status=open&ranked=true"), limit)
+        TopTaskParser.parse(request("GET", "$baseUrl/v2/tasks?status=open&ranked=true"), limit)
 
     fun complete(baseUrl: String, taskId: String) {
-        request("PATCH", "$baseUrl/tasks/$taskId/status", """{"status":"done"}""")
+        request("PATCH", "$baseUrl/v2/tasks/$taskId/status", """{"status":"done"}""")
     }
 }
 

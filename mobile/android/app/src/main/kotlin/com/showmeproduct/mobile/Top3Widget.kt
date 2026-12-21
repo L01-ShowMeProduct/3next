@@ -111,36 +111,47 @@ class Top3Widget : AppWidgetProvider() {
             val ids = manager.getAppWidgetIds(ComponentName(context, Top3Widget::class.java))
             if (ids.isEmpty()) return
 
-            val views = RemoteViews(context.packageName, R.layout.widget_top3)
-            views.setTextViewText(R.id.status, statusText(context, status, cachedAt, tasks != null))
-            views.setOnClickPendingIntent(R.id.btn_refresh, refreshIntent(context))
-            views.setOnClickPendingIntent(R.id.widget_root, openAppIntent(context))
+            for (id in ids) {
+                val options = manager.getAppWidgetOptions(id)
+                val portrait = context.resources.configuration.orientation ==
+                    android.content.res.Configuration.ORIENTATION_PORTRAIT
+                val height = options.getInt(if (portrait) AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT
+                    else AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+                val expanded = height >= 340
+                val views = RemoteViews(context.packageName, R.layout.widget_top3)
+                views.setTextViewText(R.id.status, statusText(context, status, cachedAt, tasks != null))
+                views.setOnClickPendingIntent(R.id.btn_refresh, refreshIntent(context))
+                views.setOnClickPendingIntent(R.id.widget_root, openAppIntent(context))
 
-            val shown = tasks?.take(SLOTS).orEmpty()
-            for (i in 0 until SLOTS) {
-                val task = shown.getOrNull(i)
-                if (task == null) {
-                    views.setViewVisibility(ROW_IDS[i], android.view.View.GONE)
-                    continue
+                val shown = tasks?.take(SLOTS).orEmpty()
+                for (i in 0 until SLOTS) {
+                    val task = shown.getOrNull(i)
+                    if (task == null) {
+                        views.setViewVisibility(ROW_IDS[i], android.view.View.GONE)
+                        continue
+                    }
+                    views.setViewVisibility(ROW_IDS[i], android.view.View.VISIBLE)
+                    views.setInt(TITLE_IDS[i], "setMaxLines", if (expanded) 2 else 1)
+                    views.setInt(SUB_IDS[i], "setMaxLines", if (expanded) 2 else 1)
+                    views.setTextViewText(TITLE_IDS[i], task.title)
+                    val detail = if (expanded && task.reason.isNotBlank()) "\n" + task.reason else ""
+                    views.setTextViewText(
+                        SUB_IDS[i],
+                        DeadlineFormatter.format(task.deadline, hasTime = task.hasTime) + detail,
+                    )
+                    views.setInt(BAR_IDS[i], "setBackgroundColor", priorityColor(context, task.priority))
+                    views.setOnClickPendingIntent(DONE_IDS[i], completeIntent(context, task.id))
+                    views.setOnClickPendingIntent(TITLE_IDS[i], openAppIntent(context))
                 }
-                views.setViewVisibility(ROW_IDS[i], android.view.View.VISIBLE)
-                views.setTextViewText(TITLE_IDS[i], task.title)
-                views.setTextViewText(
-                    SUB_IDS[i],
-                    DeadlineFormatter.format(task.deadline, hasTime = task.hasTime),
-                )
-                views.setInt(BAR_IDS[i], "setBackgroundColor", priorityColor(context, task.priority))
-                views.setOnClickPendingIntent(DONE_IDS[i], completeIntent(context, task.id))
-                views.setOnClickPendingIntent(TITLE_IDS[i], openAppIntent(context))
-            }
 
-            val empty = tasks != null && shown.isEmpty()
-            views.setViewVisibility(R.id.empty, if (tasks == null || empty) android.view.View.VISIBLE else android.view.View.GONE)
-            views.setTextViewText(
-                R.id.empty,
-                context.getString(if (empty) R.string.widget_empty else R.string.widget_no_data),
-            )
-            manager.updateAppWidget(ids, views)
+                val empty = tasks != null && shown.isEmpty()
+                views.setViewVisibility(R.id.empty, if (tasks == null || empty) android.view.View.VISIBLE else android.view.View.GONE)
+                views.setTextViewText(
+                    R.id.empty,
+                    context.getString(if (empty) R.string.widget_empty else R.string.widget_no_data),
+                )
+                manager.updateAppWidget(id, views)
+            }
         }
 
         private fun statusText(context: Context, status: Status, cachedAt: Long, hasData: Boolean): String = when (status) {

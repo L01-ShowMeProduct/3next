@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
+
 enum Priority {
   low('Thấp'),
   medium('Vừa'),
@@ -84,6 +86,16 @@ class CaptureApi {
 
   final String baseUrl;
 
+  static const _channel = MethodChannel('3next/widget');
+
+  Future<String> _authorization() async {
+    final token = await _channel.invokeMethod<String>('installationToken');
+    if (token == null || !RegExp(r'^[a-f0-9]{64}$').hasMatch(token)) {
+      throw const ApiException('Không thể mở phiên riêng trên thiết bị này.');
+    }
+    return 'Bearer $token';
+  }
+
   Future<Map<String, dynamic>> _request(
     String method,
     String path, [
@@ -93,13 +105,26 @@ class CaptureApi {
     try {
       return await (() async {
         final root = baseUrl.replaceFirst(RegExp(r'/+$'), '');
-        final request = await client.openUrl(method, Uri.parse('$root$path'));
+        final auth = await _authorization();
+        final request = await client.openUrl(
+          method,
+          Uri.parse('$root/v2$path'),
+        );
+        request.followRedirects = false;
+        request.headers.set(HttpHeaders.authorizationHeader, auth);
         if (body != null) {
           request.headers.contentType = ContentType.json;
           request.write(jsonEncode(body));
         }
         final response = await request.close();
         final text = await response.transform(utf8.decoder).join();
+        if (response.statusCode == 404 &&
+            (path == '/tasks' || path == '/captures')) {
+          throw const ApiException(
+            'Máy chủ chưa hỗ trợ bản riêng tư. Hãy cập nhật máy chủ.',
+            404,
+          );
+        }
         Map<String, dynamic> result;
         try {
           result = jsonDecode(text) as Map<String, dynamic>;
@@ -159,6 +184,15 @@ class CaptureApi {
     return (result['tasks'] as List)
         .map((entry) => Task.fromJson(entry as Map<String, dynamic>))
         .toList();
+  }
+
+  Future<Task> updateTask(Task task) async {
+    final fields = task.toEdit()..remove('id');
+    return Task.fromJson(await _request('PATCH', '/tasks/${task.id}', fields));
+  }
+
+  Future<void> deleteTask(String id) async {
+    await _request('DELETE', '/tasks/$id');
   }
 
   Future<void> setCompleted(String id, bool value) async {

@@ -9,6 +9,19 @@ class _TestApi extends CaptureApi {
   _TestApi() : super(baseUrl: '');
 
   final tasks = <Task>[];
+  bool multiple = false;
+
+  @override
+  Future<Task> updateTask(Task task) async {
+    tasks[tasks.indexWhere((t) => t.id == task.id)] = task;
+    return task;
+  }
+
+  @override
+  Future<void> deleteTask(String id) async {
+    tasks.removeWhere((t) => t.id == id);
+  }
+
   static const draft = {
     'id': 'draft-1',
     'title': 'Gửi slide',
@@ -25,7 +38,10 @@ class _TestApi extends CaptureApi {
   Future<Capture> parse(String id) async => Capture.fromJson({
     'id': id,
     'status': 'review',
-    'drafts': [draft],
+    'drafts': [
+      draft,
+      if (multiple) {...draft, 'id': 'draft-2', 'title': 'Mua sách'},
+    ],
   });
 
   @override
@@ -89,4 +105,74 @@ void main() {
     expect(find.text('Chưa có việc nào hoàn thành.'), findsOneWidget);
     expect(api.tasks.single.isDone, isFalse);
   });
+
+  testWidgets('Remove, undo and omit a draft from confirmation', (
+    tester,
+  ) async {
+    final api = _TestApi()..multiple = true;
+    await tester.pumpWidget(ThreeNextApp(api: api));
+    await tester.enterText(find.byType(TextField), 'Gửi slide, mua sách');
+    await tester.pump();
+    Future<void> tap(Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(find.text('Tách công việc'));
+    await tap(find.text('Bỏ việc này').first);
+    expect(find.text('Gửi slide'), findsNothing);
+    await tap(find.text('Hoàn tác bỏ việc (1)'));
+    expect(find.text('Lưu 2 việc'), findsOneWidget);
+    await tap(find.text('Bỏ việc này').first);
+    await tap(find.text('Lưu 1 việc'));
+    expect(api.tasks.single.title, 'Mua sách');
+  });
+
+  testWidgets(
+    'Open filter, edit after save, cancel and delete a completed task',
+    (tester) async {
+      final api = _TestApi();
+      api.tasks.addAll([
+        Task.fromJson({
+          ..._TestApi.draft,
+          'id': 'd',
+          'status': 'done',
+          'title': 'Việc cũ',
+        }),
+        Task.fromJson({
+          ..._TestApi.draft,
+          'due': DateTime(2026, 12, 22, 10, 45).toUtc().toIso8601String(),
+          'hasTime': true,
+        }),
+      ]);
+      await tester.pumpWidget(ThreeNextApp(api: api));
+      Future<void> tap(Finder finder) async {
+        await tester.ensureVisible(finder);
+        await tester.tap(finder);
+        await tester.pumpAndSettle();
+      }
+
+      await tap(find.text('VIỆC CỦA TÔI'));
+      await tap(find.text('Chưa xong'));
+      expect(find.text('Việc cũ'), findsNothing);
+      await tap(find.text('Gửi slide'));
+      expect(find.text('10:45'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).last, 'Gửi tài liệu');
+      await tap(find.text('Xóa hạn'));
+      await tap(find.text('Lưu thay đổi'));
+      expect(api.tasks.last.due, isNull);
+      expect(find.text('Gửi tài liệu'), findsOneWidget);
+      await tap(find.text('Đã xong').first);
+      await tap(find.byTooltip('Tùy chọn Việc cũ'));
+      await tap(find.text('Xóa'));
+      await tap(find.text('Hủy'));
+      expect(api.tasks.length, 2);
+      await tap(find.byTooltip('Tùy chọn Việc cũ'));
+      await tap(find.text('Xóa'));
+      await tap(find.text('Xóa việc'));
+      expect(api.tasks.single.title, 'Gửi tài liệu');
+      expect(find.text('Chưa có việc nào hoàn thành.'), findsOneWidget);
+    },
+  );
 }

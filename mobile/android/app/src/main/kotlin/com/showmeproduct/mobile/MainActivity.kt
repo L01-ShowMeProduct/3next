@@ -19,6 +19,7 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "3next/widget")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "installationToken" -> result.success(Installation.token)
                     // Flutter cho widget biết địa chỉ API, widget tự gọi API khi cập nhật.
                     "setApiBaseUrl" -> {
                         WidgetPrefs(this).baseUrl = call.arguments as? String

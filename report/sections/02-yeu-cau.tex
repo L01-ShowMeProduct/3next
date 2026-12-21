@@ -50,7 +50,7 @@ Phản hồi & Việc tách một đoạn ghi chú phải xong trong thời gian
 \hline
 Tiếp cận & Vùng chạm tối thiểu 48dp, có nhãn cho trình đọc màn hình, độ tương phản đủ đọc, giao diện không vỡ khi chữ phóng 200\%. Đã có kiểm thử tự động cho các điểm này\\
 \hline
-Bảo mật và riêng tư & Giao tiếp với server qua HTTPS. Không lưu khóa bí mật trong ứng dụng. Công cụ giám sát lỗi không gửi thông tin định danh và không chụp màn hình. Chưa có đăng nhập, nên dữ liệu chưa tách theo người dùng (xem chương~4)\\
+Bảo mật và riêng tư & Giao tiếp với server qua HTTPS. Không lưu khóa bí mật trong ứng dụng. Công cụ giám sát lỗi không gửi thông tin định danh và không chụp màn hình. Mỗi bản cài có một khóa ngẫu nhiên riêng gửi kèm mọi yêu cầu, nên máy chủ tách dữ liệu theo bản cài và người dùng không thấy việc của nhau. Chưa có tài khoản đăng nhập (xem chương~4)\\
 \hline
 Độ tin cậy dữ liệu & Việc đã xác nhận được lưu bền ở server và không mất khi server khởi động lại \todo{xác nhận trên Azure}\\
 \hline

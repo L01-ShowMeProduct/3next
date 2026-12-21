@@ -23,7 +23,7 @@
 - **Mobile** dùng Flutter và Dart. Luồng chính gồm ghi việc, xem và sửa bản nháp, xác nhận lưu và xem Top 3.
 - **Backend** dùng NestJS, TypeScript và Node.js, cung cấp REST API qua HTTPS trên Azure App Service Linux B1. Swagger ở đường dẫn `/api` và health check ở `/healthz`. Xem `backend/README.md`.
 - **Tách việc** dùng bộ quy tắc tiếng Việt của server. Backend hỗ trợ Gemini khi có `GEMINI_API_KEY` và `GEMINI_MODEL` trong môi trường chạy.
-- **Dữ liệu** hiện lưu trong RAM, mất khi server khởi động lại. Chưa có đăng nhập. Widget Android nằm riêng trong `android-widget/`.
+- **Dữ liệu** của việc cần làm lưu ra tệp JSON trên server và còn sau khi khởi động lại. Mỗi bản cài Android có khóa riêng nên không thấy việc của nhau, nhưng chưa có tài khoản đăng nhập. Widget Android nằm riêng trong `android-widget/`.
 
 ## 3. Cấu trúc thư mục
 

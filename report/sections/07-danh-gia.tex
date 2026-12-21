@@ -1,15 +1,47 @@
 % !TeX root = ../main.tex
 \chapter{Đánh giá sản phẩm}
-% Mục 2.6 của đề. Chỉ viết sau khi có dữ liệu thật từ người dùng và giám sát. Người phụ trách: Quân, Chính.
+% Mục 2.6 của đề. Người phụ trách: Quân, Chính.
 
 \section{Kiểm thử với người dùng}
-\todo{ít nhất 5 người ngoài nhóm dùng ứng dụng đã triển khai: ngày, hình thức, nhiệm vụ, kết quả, trích dẫn đã được đồng ý, ẩn danh}
+Nhóm cho người ngoài nhóm dùng thử bản \texttt{v1.0.3-rc.2} đã cài trên điện thoại của họ, kết nối với máy chủ Azure. Sau khi dùng, người thử góp ý và nhóm tổng hợp thành các vấn đề ở bảng~\ref{tab:phanhoi}, kèm mức độ nghiêm trọng do nhóm đánh giá. \todo{Chính, Quân: ghi số người thử, ngày thử, hình thức (tự dùng hay có người quan sát), các nhiệm vụ đã giao, tỉ lệ hoàn thành, và trích dẫn ẩn danh đã được đồng ý}
 
 \section{Giám sát ứng dụng và chỉ số sử dụng}
-\todo{chọn ít nhất một chỉ số tương tác và một chỉ số độ tin cậy; giải thích lý do chọn, diễn giải kết quả, nêu giới hạn}
+Ứng dụng gửi lỗi về Sentry (chương~4). Đến ngày 21/12/2026, project \texttt{3next-mobile} chỉ có một sự kiện kiểm tra tích hợp do nhóm tạo từ máy tính và chưa ghi nhận lỗi nào từ thiết bị của người thử. Nhóm chọn số lỗi theo phiên bản làm chỉ số độ tin cậy, vì lỗi khởi động ở bản RC1 (chương~6) cho thấy lỗi chỉ lộ ra ở bản release. Chưa có chỉ số tương tác vì ứng dụng không thu thập dữ liệu sử dụng, theo cam kết riêng tư ở chương~2. \todo{chọn thêm một chỉ số tương tác đo được từ buổi thử, ví dụ số việc mỗi người ghi và tỉ lệ sửa bản nháp trước khi lưu; nêu giới hạn vì mẫu nhỏ}
 
 \section{Vấn đề phát hiện và cải tiến đã thực hiện}
-\todo{ít nhất một cải tiến dựa trên phát hiện, có bằng chứng và kiểm tra lại}
+Bảng~\ref{tab:phanhoi} liệt kê chín vấn đề từ phản hồi của người thử, sắp theo mức độ, cùng cách xử lý trong bản \texttt{v1.0.3-rc.3}:
+
+\begin{center}
+\begin{tabular}{|c|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{4.1cm}|}
+\hline
+\textbf{\#} & \textbf{Vấn đề} & \textbf{Mức độ} & \textbf{Đề xuất} & \textbf{Xử lý ở RC3}\\
+\hline
+2 & Người dùng nhìn thấy công việc của nhau & Nghiêm trọng & Định danh ẩn danh từng bản cài, phân quyền dữ liệu phía máy chủ & Mỗi bản cài sinh khóa ngẫu nhiên riêng, máy chủ tách dữ liệu theo khóa; API chuyển sang \texttt{/v2}\\
+\hline
+4 & Tách thiếu công việc, không nhận diện hạn & Cao & Cải thiện parser tiếng Việt & Thêm nhận diện ``săn sale'', viết tắt T2 đến T7 và CN, ``trước T7'', ``trước tuần sau''\\
+\hline
+9 & Không chỉnh sửa được sau khi lưu & Cao & Chạm vào việc để mở lại màn chỉnh sửa & Thêm màn Chỉnh sửa việc, mở từ menu của từng việc\\
+\hline
+7 & Không xóa được việc đã lưu & Cao & Thêm menu sửa, xóa và xác nhận xóa & Menu có Chỉnh sửa và Xóa, Xóa có hộp thoại xác nhận\\
+\hline
+8 & Việc đã hoàn thành chiếm hết danh sách & Trung bình & Đổi tab ``Tất cả'' thành ``Chưa xong'' & Ba tab: Top 3, Chưa xong, Đã xong\\
+\hline
+6 & Không thấy cách bỏ việc khi xác nhận & Trung bình & Thêm thao tác bỏ việc rõ ràng và hoàn tác & Thêm nút Bỏ việc này, Hoàn tác bỏ việc và Quay lại ghi việc\\
+\hline
+5 & Bộ chọn giờ thiếu thẩm mỹ & Trung bình & Hiển thị \texttt{10:45}, chạm để mở bộ chọn giờ & Một nút chọn giờ 24 giờ, kèm Chỉ giữ ngày và Xóa hạn\\
+\hline
+3 & Widget quá trống khi kéo rộng & Thấp & Bố cục thích ứng theo kích thước & Widget đổi kích thước từ 200dp đến 400dp, hiện tối đa hai dòng tiêu đề và lý do khi mở rộng\\
+\hline
+1 & Chuông thông báo bị lệch & Thấp & Căn theo lề nội dung & Căn nút chuông về cùng cột với nội dung\\
+\hline
+\end{tabular}
+\end{center}
+\captionof{table}{Phản hồi của người thử và cách xử lý ở bản RC3}
+\label{tab:phanhoi}
+
+Vấn đề quan trọng nhất là số 2. Ở RC2, mọi bản cài dùng chung một kho việc trên máy chủ, nên người thử thấy việc của người khác. Nhóm xử lý bằng cách đổi kiến trúc thay vì thêm tài khoản, vì thêm đăng nhập sẽ không kịp thời hạn: ứng dụng sinh khóa ngẫu nhiên 256 bit cho mỗi bản cài, máy chủ chỉ lưu mã băm của khóa và chọn dữ liệu theo mã đó (chương~4). Kết quả đã được kiểm tra trên bản chạy cục bộ: hai khóa khác nhau không thấy việc của nhau, thiếu khóa thì bị từ chối (401), và đường dẫn cũ không còn hoạt động. Hạn chế của cách làm là dữ liệu gắn với bản cài, nên gỡ ứng dụng sẽ mất việc đã lưu.
+
+Các cải tiến còn lại là thay đổi giao diện và parser, được ghi nhận trong ghi chú phát hành RC3 và có kiểm thử tự động đi kèm (37 bài backend, 25 bài ứng dụng). \todo{kiểm tra lại từng cải tiến trên APK RC3 do người thử dùng và ghi kết quả; chụp ảnh màn sửa, xóa, ba tab và bộ chọn giờ mới}
 
 \section{Vấn đề còn tồn tại và hướng phát triển}
-\todo{liên kết tới các GitHub Issue còn mở; ưu tiên cho bản phát hành sau}
+Một người thử mong muốn đăng nhập bằng Google rồi để ứng dụng tự đặt lịch trên Google Calendar của tài khoản đó. Nhóm chưa làm vì tính năng cần đăng ký OAuth với Google và tài khoản người dùng, vượt quá thời hạn của bài tập. Hướng phát triển gồm ba bước: thêm đăng nhập để dữ liệu theo người dùng thay vì theo bản cài, thêm nút ``Thêm vào Google Calendar'' mở sẵn sự kiện trên máy mà không cần đăng nhập, rồi đồng bộ lịch hai chiều. Hai hạn chế khác đã biết là chưa kiểm tra giọng nói và thông báo trên điện thoại thật, và độ chính xác của parser mới đo trên bộ câu mẫu của nhóm. \todo{liên kết tới các GitHub Issue còn mở và ưu tiên cho bản sau}

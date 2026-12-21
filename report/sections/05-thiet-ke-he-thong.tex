@@ -3,36 +3,36 @@
 % Người phụ trách: Thành (CSDL, API), Quân (luồng dữ liệu).
 
 \section{Thiết kế API}
-Bảng~\ref{tab:api} liệt kê các API của backend:
+Mọi API nằm dưới tiền tố \texttt{/v2} và yêu cầu tiêu đề \texttt{Authorization: Bearer} kèm khóa riêng của bản cài. Thiếu hoặc sai khóa thì máy chủ trả mã 401. Đường dẫn cũ không có \texttt{/v2} đã ngừng hoạt động. Bảng~\ref{tab:api} liệt kê các API của backend:
 
 \begin{tabularx}{\textwidth}{|l|l|X|}
 \hline
 \textbf{Phương thức} & \textbf{Đường dẫn} & \textbf{Mô tả}\\
 \hline
-GET & \texttt{/tasks} & Danh sách việc, lọc theo trạng thái, ưu tiên; \texttt{ranked=true} để xếp hạng\\
+GET & \texttt{/v2/tasks} & Danh sách việc, lọc theo trạng thái, ưu tiên; \texttt{ranked=true} để xếp hạng\\
 \hline
-POST & \texttt{/tasks} & Tạo việc thủ công\\
+POST & \texttt{/v2/tasks} & Tạo việc thủ công\\
 \hline
-PATCH & \texttt{/tasks/:id} & Sửa nội dung việc\\
+PATCH & \texttt{/v2/tasks/:id} & Sửa nội dung việc\\
 \hline
-PATCH & \texttt{/tasks/:id/status} & Đánh dấu hoàn thành hoặc mở lại\\
+PATCH & \texttt{/v2/tasks/:id/status} & Đánh dấu hoàn thành hoặc mở lại\\
 \hline
-PATCH & \texttt{/tasks/reorder} & Đổi thứ tự thủ công\\
+PATCH & \texttt{/v2/tasks/reorder} & Đổi thứ tự thủ công\\
 \hline
-DELETE & \texttt{/tasks/:id} & Xóa việc\\
+DELETE & \texttt{/v2/tasks/:id} & Xóa việc\\
 \hline
-GET, POST & \texttt{/captures} & Danh sách, tạo capture mới\\
+GET, POST & \texttt{/v2/captures} & Danh sách, tạo capture mới\\
 \hline
-POST & \texttt{/captures/:id/parse} & Tách việc (\texttt{local} hoặc \texttt{gemini})\\
+POST & \texttt{/v2/captures/:id/parse} & Tách việc (\texttt{local} hoặc \texttt{gemini})\\
 \hline
-POST & \texttt{/captures/:id/confirm} & Lưu các việc đã chọn thành task\\
+POST & \texttt{/v2/captures/:id/confirm} & Lưu các việc đã chọn thành task\\
 \hline
 \end{tabularx}
 \captionof{table}{Danh sách API của backend}
 \label{tab:api}
 
 \section{Thiết kế cơ sở dữ liệu}
-Hệ thống không dùng cơ sở dữ liệu quan hệ, nên không có hình ERD. Có hai loại dữ liệu. \texttt{Task} được lưu ra tệp JSON, \texttt{Capture} chỉ ở trong bộ nhớ (xem chương 4). Các trường của \texttt{Task}:
+Hệ thống không dùng cơ sở dữ liệu quan hệ, nên không có hình ERD. Có hai loại dữ liệu. \texttt{Task} được lưu ra tệp JSON, chia theo từng bản cài, \texttt{Capture} chỉ ở trong bộ nhớ (xem chương 4). Các trường của \texttt{Task}:
 \begin{center}
 \begin{tabular}{|l|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{5.4cm}|}
 \hline
@@ -62,7 +62,7 @@ Hệ thống không dùng cơ sở dữ liệu quan hệ, nên không có hình 
 \captionof{table}{Các trường của đối tượng Task}
 \label{tab:task}
 \end{center}
-Danh sách xếp hạng (\texttt{GET /tasks?ranked=true}) trả thêm trường \texttt{reason}, không được lưu, giải thích vị trí của từng việc.
+Danh sách xếp hạng (\texttt{GET /v2/tasks?ranked=true}) trả thêm trường \texttt{reason}, không được lưu, giải thích vị trí của từng việc.
 
 \section{Luồng xử lý chính}
 Hình~\ref{fig:tuan-tu} mô tả luồng xử lý chính từ khi ghi việc đến khi hiển thị Top 3:
@@ -83,19 +83,19 @@ Hình~\ref{fig:tuan-tu} mô tả luồng xử lý chính từ khi ghi việc đ�
 \node[head] (d) at (3,0) {Tệp dữ liệu};
 \foreach \i in {u,a,s,d} \draw[life] (\i.south) -- ++(0,11.2);
 \draw[msg] (0,1.5) -- node[t]{nhập hoặc nói} (1,1.5);
-\draw[msg] (1,2.6) -- node[t]{\texttt{POST /captures}} (2,2.6);
+\draw[msg] (1,2.6) -- node[t]{\texttt{POST /v2/captures}} (2,2.6);
 \draw[ret] (2,3.4) -- node[t]{capture, nháp} (1,3.4);
-\draw[msg] (1,4.4) -- node[t]{\texttt{POST /captures/:id/parse}} (2,4.4);
+\draw[msg] (1,4.4) -- node[t]{\texttt{POST /v2/captures/:id/parse}} (2,4.4);
 \draw[ret] (2,5.2) -- node[t]{danh sách việc đề xuất} (1,5.2);
 \draw[ret] (1,6.1) -- node[t]{xem và sửa từng việc} (0,6.1);
 \draw[msg] (0,7.0) -- node[t]{bấm Lưu} (1,7.0);
-\draw[msg] (1,7.9) -- node[t]{\texttt{POST /captures/:id/confirm}} (2,7.9);
+\draw[msg] (1,7.9) -- node[t]{\texttt{POST /v2/captures/:id/confirm}} (2,7.9);
 \draw[msg] (2,8.7) -- node[t]{ghi các việc} (3,8.7);
-\draw[msg] (1,9.8) -- node[t]{\texttt{GET /tasks?ranked=true}} (2,9.8);
+\draw[msg] (1,9.8) -- node[t]{\texttt{GET /v2/tasks?ranked=true}} (2,9.8);
 \draw[ret] (2,10.6) -- node[t]{Top 3 kèm lý do} (1,10.6);
 \draw[ret] (1,11.4) -- node[t]{hiển thị Top 3} (0,11.4);
 \end{tikzpicture}
-\caption{Luồng chính: từ ghi việc đến Top 3. Khi mất mạng ở bước gọi \texttt{POST /captures}, ghi chú được xếp hàng trên máy và gửi lại khi có mạng}
+\caption{Luồng chính: từ ghi việc đến Top 3. Khi mất mạng ở bước gọi \texttt{POST /v2/captures}, ghi chú được xếp hàng trên máy và gửi lại khi có mạng}
 \label{fig:tuan-tu}
 \end{figure}
 

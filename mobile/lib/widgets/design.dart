@@ -88,7 +88,7 @@ class NextScaffold extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 5),
-                    const Flexible(
+                    const Expanded(
                       child: Text(
                         '3Next',
                         maxLines: 1,
@@ -100,7 +100,6 @@ class NextScaffold extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const Spacer(),
                     IconButton(
                       tooltip: 'Nhắc việc',
                       onPressed: onReminders,

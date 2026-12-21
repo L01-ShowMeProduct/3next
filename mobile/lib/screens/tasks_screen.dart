@@ -5,10 +5,11 @@ import '../services/offline_store.dart';
 import '../services/reminder_service.dart';
 import '../services/widget_bridge.dart';
 import '../widgets/design.dart';
+import 'task_editor.dart';
 
 enum _TaskTab {
-  next('Tiếp theo'),
-  all('Tất cả'),
+  next('Top 3'),
+  open('Chưa xong'),
   done('Đã xong');
 
   const _TaskTab(this.label);
@@ -123,6 +124,96 @@ class _TasksScreenState extends State<TasksScreen> {
     await _load();
   }
 
+  Future<void> _edit(Task original) async {
+    if (_busy) return;
+    final copy = Task.fromJson(original.toCache());
+    if (await showTaskEditor(context, copy) != true || !mounted || _busy) {
+      return;
+    }
+    await _changeTask(original.id, replacement: copy);
+  }
+
+  Future<void> _delete(Task task) async {
+    if (_busy) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Xóa công việc?'),
+        content: Text(
+          '“${task.title}” sẽ bị xóa cùng các lời nhắc. Không thể hoàn tác.',
+        ),
+        scrollable: true,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: NextColors.red),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Xóa việc'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted && !_busy) await _changeTask(task.id);
+  }
+
+  Future<void> _changeTask(String id, {Task? replacement}) async {
+    final messenger = ScaffoldMessenger.of(context)..clearSnackBars();
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      Task? saved;
+      if (replacement == null) {
+        await widget.api.deleteTask(id);
+      } else {
+        saved = await widget.api.updateTask(replacement);
+      }
+      // Preserve the confirmed change even if the subsequent ranking request fails.
+      List<Task> updated(List<Task> tasks) => [
+        for (final t in tasks)
+          if (t.id != id) t else ?saved,
+      ];
+      final all = updated(_all);
+      final ranked = updated(_ranked);
+      await OfflineStore.instance.saveTasks(all, ranked);
+      if (!mounted) {
+        _syncDevice(all);
+        return;
+      }
+      setState(() {
+        _all = all;
+        _ranked = ranked;
+      });
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(saved == null ? 'Đã xóa việc' : 'Đã lưu thay đổi'),
+        ),
+      );
+      await _load();
+      if (mounted && (_offline || _error != null)) _syncDevice(all);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+      });
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(requestError(error)),
+          action: SnackBarAction(
+            label: 'Thử lại',
+            onPressed: () {
+              if (mounted && !_busy) _changeTask(id, replacement: replacement);
+            },
+          ),
+        ),
+      );
+    }
+  }
+
   Future<void> _setCompleted(
     Task task,
     bool value, {
@@ -213,7 +304,7 @@ class _TasksScreenState extends State<TasksScreen> {
         ? _upcoming
         : switch (_tab) {
             _TaskTab.next => next,
-            _TaskTab.all => _all,
+            _TaskTab.open => _ranked,
             _TaskTab.done => done,
           };
     final (title, subtitle) = _reminders
@@ -226,8 +317,8 @@ class _TasksScreenState extends State<TasksScreen> {
               '${next.length} việc tiếp theo',
               'Thứ tự theo hạn và mức ưu tiên',
             ),
-            _TaskTab.all => (
-              'Tất cả việc',
+            _TaskTab.open => (
+              'Việc chưa xong',
               '$pendingCount việc đang chờ hoàn thành',
             ),
             _TaskTab.done => (
@@ -239,7 +330,7 @@ class _TasksScreenState extends State<TasksScreen> {
         ? 'Không có việc sắp đến hạn.'
         : switch (_tab) {
             _TaskTab.next => 'Không còn việc đang mở.',
-            _TaskTab.all => 'Bạn chưa có công việc nào.',
+            _TaskTab.open => 'Không còn việc nào chưa xong.',
             _TaskTab.done => 'Chưa có việc nào hoàn thành.',
           };
     return NextScaffold(
@@ -259,7 +350,7 @@ class _TasksScreenState extends State<TasksScreen> {
               child: Row(
                 children: [
                   _tabItem(_TaskTab.next, next.length),
-                  _tabItem(_TaskTab.all, _all.length),
+                  _tabItem(_TaskTab.open, pendingCount),
                   _tabItem(_TaskTab.done, done.length),
                 ],
               ),
@@ -350,6 +441,8 @@ class _TasksScreenState extends State<TasksScreen> {
                       rank: !_reminders && _tab == _TaskTab.next
                           ? index + 1
                           : null,
+                      onEdit: _busy ? null : () => _edit(task),
+                      onDelete: _busy ? null : () => _delete(task),
                       onToggle: _busy
                           ? null
                           : () => _setCompleted(task, !task.isDone),
@@ -377,7 +470,7 @@ class _TasksScreenState extends State<TasksScreen> {
           onTap: () => setState(() => _tab = item),
           borderRadius: BorderRadius.circular(18),
           child: Container(
-            height: 48,
+            constraints: const BoxConstraints(minHeight: 48),
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
@@ -435,10 +528,29 @@ class _TaskRow extends StatelessWidget {
     required this.task,
     required this.rank,
     required this.onToggle,
+    required this.onEdit,
+    required this.onDelete,
   });
   final Task task;
   final int? rank;
   final VoidCallback? onToggle;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
+
+  Widget _menu() => PopupMenuButton<String>(
+    tooltip: 'Tùy chọn ${task.title}',
+    enabled: onEdit != null,
+    icon: const Icon(Icons.more_horiz_rounded, color: NextColors.navy),
+    onSelected: (action) =>
+        action == 'edit' ? onEdit?.call() : onDelete?.call(),
+    itemBuilder: (_) => const [
+      PopupMenuItem(value: 'edit', child: Text('Chỉnh sửa')),
+      PopupMenuItem(
+        value: 'delete',
+        child: Text('Xóa', style: TextStyle(color: NextColors.red)),
+      ),
+    ],
+  );
 
   Widget _checkbox() => IconButton(
     tooltip: task.isDone ? 'Mở lại ${task.title}' : 'Hoàn thành ${task.title}',
@@ -462,15 +574,24 @@ class _TaskRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = Text(
-      task.title,
-      style: TextStyle(
-        color: NextColors.navy,
-        fontWeight: FontWeight.w700,
-        fontSize: 16,
-        decoration: task.isDone
-            ? TextDecoration.lineThrough
-            : TextDecoration.none,
+    final title = InkWell(
+      onTap: onEdit,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            task.title,
+            style: TextStyle(
+              color: NextColors.navy,
+              fontWeight: FontWeight.w700,
+              fontSize: 16,
+              decoration: task.isDone
+                  ? TextDecoration.lineThrough
+                  : TextDecoration.none,
+            ),
+          ),
+        ),
       ),
     );
     final deadline = Text(
@@ -526,6 +647,7 @@ class _TaskRow extends StatelessWidget {
                       ],
                     ),
                   ),
+                  _menu(),
                 ],
               ),
             ),
@@ -546,6 +668,7 @@ class _TaskRow extends StatelessWidget {
                   children: [
                     _checkbox(),
                     Expanded(child: title),
+                    _menu(),
                   ],
                 ),
                 Padding(
@@ -567,6 +690,7 @@ class _TaskRow extends StatelessWidget {
                           Flexible(child: deadline),
                         ],
                       ),
+                      PriorityPill(task.priority),
                       NextPill(
                         task.isDone ? 'Đã xong' : 'Chưa làm',
                         background: task.isDone
@@ -581,8 +705,6 @@ class _TaskRow extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        PriorityPill(task.priority),
       ],
     );
   }

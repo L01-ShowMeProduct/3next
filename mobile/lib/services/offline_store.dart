@@ -82,8 +82,8 @@ class OfflineStore {
 
   static final OfflineStore instance = OfflineStore(PrefsStore());
 
-  static const _tasksKey = 'tasks.cache.v1';
-  static const _queueKey = 'queue.v1';
+  static const _tasksKey = 'tasks.cache.v2';
+  static const _queueKey = 'queue.v2';
 
   final KeyValueStore _store;
 

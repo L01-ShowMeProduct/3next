@@ -28,10 +28,11 @@ Yêu cầu Node.js 22 trở lên. Swagger UI: http://localhost:3000/api. Health 
 
 ## Lưu trữ dữ liệu
 
-- **Task** được ghi ra file `tasks.json` mỗi lần thêm, sửa, đổi trạng thái, xóa hoặc sắp xếp lại. File được ghi vào bản tạm rồi đổi tên, nên không bị ghi dở. Máy chủ khởi động lại vẫn đọc lại được.
+- **Task** được ghi ra file `tasks-v2.json` mỗi lần thêm, sửa, đổi trạng thái, xóa hoặc sắp xếp lại. File được ghi vào bản tạm rồi đổi tên, nên không bị ghi dở. Máy chủ khởi động lại vẫn đọc lại được.
 - **Capture** (ghi chú đang tách việc) chỉ nằm trong bộ nhớ. Đó là trạng thái tạm và ứng dụng tạo lại được.
 - Thư mục lưu lấy từ biến môi trường `DATA_DIR`. Trên Azure App Service (Linux) mặc định là `/home/data`. Không đặt `DATA_DIR` và không chạy trên Azure thì không ghi file, dữ liệu chỉ ở trong bộ nhớ, như khi chạy `npm test`.
-- Chưa có tài khoản hay đăng nhập, nên mọi người dùng chung một kho dữ liệu.
+- Từ RC3, mỗi bản cài Android dùng một khóa riêng ngẫu nhiên 32 byte. Các yêu cầu việc và ghi chú phải có `Authorization: Bearer <64 ký tự hex>`. Trong Swagger, dùng Authorize với khóa thử riêng. Không dùng khóa của thiết bị thật. Máy chủ phân vùng bằng mã băm của khóa. Chỉ chạy một instance với kho JSON.
+- Các API không có tiền tố v2 của RC2 đã ngừng hoạt động. Kho dùng chung cũ không được nhập vào dữ liệu cá nhân. Kiểm tra `/healthz` trả về `apiVersion: 2` trước khi dùng APK mới.
 
 ---
 
@@ -79,24 +80,24 @@ Trong khi parse đang chạy, request parse hoặc huỷ cùng capture trả 409
 
 | Method | Endpoint | Mô tả |
 |--------|----------|-------|
-| `GET` | `/tasks` | Danh sách task (filter + rank) |
-| `POST` | `/tasks` | Tạo task thủ công |
-| `GET` | `/tasks/:id` | Chi tiết task |
-| `PATCH` | `/tasks/:id` | Cập nhật task |
-| `PATCH` | `/tasks/:id/status` | Đánh dấu done/open |
-| `PATCH` | `/tasks/reorder` | Sắp xếp thủ công |
-| `DELETE` | `/tasks/:id` | Xoá task |
+| `GET` | `/v2/tasks` | Danh sách task (filter + rank) |
+| `POST` | `/v2/tasks` | Tạo task thủ công |
+| `GET` | `/v2/tasks/:id` | Chi tiết task |
+| `PATCH` | `/v2/tasks/:id` | Cập nhật task |
+| `PATCH` | `/v2/tasks/:id/status` | Đánh dấu done/open |
+| `PATCH` | `/v2/tasks/reorder` | Sắp xếp thủ công |
+| `DELETE` | `/v2/tasks/:id` | Xoá task |
 
 ### 📦 Collection 2: Captures
 
 | Method | Endpoint | Mô tả |
 |--------|----------|-------|
-| `GET` | `/captures` | Danh sách captures |
-| `POST` | `/captures` | Tạo capture (văn bản đầu vào) |
-| `GET` | `/captures/:id` | Chi tiết + drafts |
-| `POST` | `/captures/:id/parse` | Tách task (local / Gemini) |
-| `POST` | `/captures/:id/confirm` | Xác nhận → tạo Task |
-| `DELETE` | `/captures/:id` | Huỷ capture |
+| `GET` | `/v2/captures` | Danh sách captures |
+| `POST` | `/v2/captures` | Tạo capture (văn bản đầu vào) |
+| `GET` | `/v2/captures/:id` | Chi tiết + drafts |
+| `POST` | `/v2/captures/:id/parse` | Tách task (local / Gemini) |
+| `POST` | `/v2/captures/:id/confirm` | Xác nhận → tạo Task |
+| `DELETE` | `/v2/captures/:id` | Huỷ capture |
 
 ---
 
@@ -104,21 +105,21 @@ Trong khi parse đang chạy, request parse hoặc huỷ cùng capture trả 409
 
 ```bash
 # 1. Tạo capture
-POST /captures
+POST /v2/captures
 { "text": "Ngày mai 9h họp nhóm, cuối tuần nộp bài", "mode": "text" }
 
 # 2. Tách task (engine local)
-POST /captures/{id}/parse
+POST /v2/captures/{id}/parse
 { "engine": "local" }
 
 # 3. Xem drafts → chọn id muốn lưu
-GET /captures/{id}
+GET /v2/captures/{id}
 
 # 4. Xác nhận → tạo Tasks
-POST /captures/{id}/confirm
+POST /v2/captures/{id}/confirm
 { "selectedIds": ["draft-uuid-1", "draft-uuid-2"] }
 
 # 5. Xem Tasks đã tạo
-GET /tasks?status=open&ranked=true
+GET /v2/tasks?status=open&ranked=true
 ```
 

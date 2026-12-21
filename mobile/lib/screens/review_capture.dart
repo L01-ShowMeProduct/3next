@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/capture_api.dart';
 import '../widgets/design.dart';
+import 'task_editor.dart';
 
 class ReviewCapture extends StatefulWidget {
   const ReviewCapture({
@@ -25,6 +26,32 @@ class ReviewCapture extends StatefulWidget {
 
 class _ReviewCaptureState extends State<ReviewCapture> {
   bool _saving = false;
+  final _removed = <Task>[];
+  final _previous = <Task, bool>{};
+
+  @override
+  void dispose() {
+    for (final task in _removed) {
+      task.selected = _previous[task]!;
+    }
+    super.dispose();
+  }
+
+  void _remove(Task task) {
+    setState(() {
+      _previous[task] = task.selected;
+      task.selected = false;
+      _removed.add(task);
+    });
+  }
+
+  void _restore() {
+    setState(() {
+      final task = _removed.removeLast();
+      task.selected = _previous.remove(task)!;
+    });
+  }
+
   String? _error;
 
   Future<void> _save() async {
@@ -48,16 +75,7 @@ class _ReviewCaptureState extends State<ReviewCapture> {
   }
 
   Future<void> _edit(Task task) async {
-    final edited = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      barrierColor: NextColors.navy.withValues(alpha: .40),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (_) => _EditDraft(task: task),
-    );
+    final edited = await showTaskEditor(context, task);
     if (edited == true && mounted) setState(() {});
   }
 
@@ -84,7 +102,9 @@ class _ReviewCaptureState extends State<ReviewCapture> {
 
   @override
   Widget build(BuildContext context) {
-    final drafts = widget.capture.drafts;
+    final drafts = widget.capture.drafts
+        .where((task) => !_removed.contains(task))
+        .toList();
     final count = drafts.where((task) => task.selected).length;
     return PopScope(
       canPop: !_saving,
@@ -104,6 +124,23 @@ class _ReviewCaptureState extends State<ReviewCapture> {
                     'Bạn đã chọn $count việc để lưu. Xem lại hạn và ưu tiên trước khi xác nhận.',
                   ),
                   const SizedBox(height: 16),
+                  if (_removed.isNotEmpty)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        icon: const Icon(Icons.undo_rounded),
+                        label: Text('Hoàn tác bỏ việc (${_removed.length})'),
+                        onPressed: _saving ? null : _restore,
+                      ),
+                    ),
+                  if (drafts.isEmpty)
+                    NextButton(
+                      'Quay lại ghi việc',
+                      primary: false,
+                      onPressed: () {
+                        Navigator.pop(context, false);
+                      },
+                    ),
                   for (final task in drafts) ...[
                     _DraftCard(
                       task: task,
@@ -111,6 +148,7 @@ class _ReviewCaptureState extends State<ReviewCapture> {
                           ? null
                           : (value) =>
                                 setState(() => task.selected = value ?? false),
+                      onRemove: _saving ? null : () => _remove(task),
                       onEdit: _saving ? null : () => _edit(task),
                     ),
                     const SizedBox(height: 12),
@@ -150,10 +188,12 @@ class _DraftCard extends StatelessWidget {
     required this.task,
     required this.onSelected,
     required this.onEdit,
+    required this.onRemove,
   });
   final Task task;
   final ValueChanged<bool?>? onSelected;
   final VoidCallback? onEdit;
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) => NextCard(
@@ -211,7 +251,18 @@ class _DraftCard extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        PriorityPill(task.priority),
+        Row(
+          children: [
+            PriorityPill(task.priority),
+            const Spacer(),
+            TextButton.icon(
+              onPressed: onRemove,
+              style: TextButton.styleFrom(foregroundColor: NextColors.red),
+              icon: const Icon(Icons.remove_circle_outline, size: 18),
+              label: const Text('Bỏ việc này'),
+            ),
+          ],
+        ),
         if (task.warning case final warning?) ...[
           const SizedBox(height: 8),
           Text(
@@ -244,269 +295,5 @@ class _DraftDeadline extends StatelessWidget {
         ),
       ),
     ],
-  );
-}
-
-class _EditDraft extends StatefulWidget {
-  const _EditDraft({required this.task});
-  final Task task;
-
-  @override
-  State<_EditDraft> createState() => _EditDraftState();
-}
-
-class _EditDraftState extends State<_EditDraft> {
-  late final _title = TextEditingController(text: widget.task.title);
-  late DateTime? _due = widget.task.due;
-  late bool _hasTime = widget.task.hasTime;
-  late Priority _priority = widget.task.priority;
-
-  @override
-  void dispose() {
-    _title.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pickDay() async {
-    final now = DateTime.now();
-    final current = _due ?? now;
-    final day = await showDatePicker(
-      context: context,
-      initialDate: current,
-      firstDate: DateTime(
-        current.year < now.year ? current.year : now.year - 1,
-      ),
-      lastDate: DateTime(
-        current.year > now.year + 10 ? current.year : now.year + 10,
-        12,
-        31,
-      ),
-      helpText: 'Chọn ngày hạn',
-    );
-    if (day == null || !mounted) return;
-    setState(
-      () => _due = DateTime(
-        day.year,
-        day.month,
-        day.day,
-        _hasTime ? current.hour : 23,
-        _hasTime ? current.minute : 59,
-      ),
-    );
-  }
-
-  Future<void> _pickTime() async {
-    final day = _due;
-    if (day == null) return;
-    final time = await showTimePicker(
-      context: context,
-      helpText: 'Chọn giờ hạn',
-      initialEntryMode: TimePickerEntryMode.input,
-      initialTime: _hasTime
-          ? TimeOfDay.fromDateTime(day)
-          : const TimeOfDay(hour: 17, minute: 0),
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
-      ),
-    );
-    if (time == null || !mounted) return;
-    setState(() {
-      _due = DateTime(day.year, day.month, day.day, time.hour, time.minute);
-      _hasTime = true;
-    });
-  }
-
-  void _save() {
-    widget.task
-      ..title = _title.text.trim()
-      ..due = _due
-      ..hasTime = _hasTime
-      ..priority = _priority;
-    Navigator.of(context).pop(true);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final due = _due;
-    const fieldStyle = TextStyle(
-      color: NextColors.muted,
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
-    );
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          18,
-          16,
-          18 + MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Chỉnh sửa việc',
-              style: TextStyle(
-                color: NextColors.navy,
-                fontWeight: FontWeight.w800,
-                fontSize: 18,
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text('Tên công việc', style: fieldStyle),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _title,
-              maxLength: 1000,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: NextColors.mist,
-                counterText: '',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text('Ngày hạn', style: fieldStyle),
-            const SizedBox(height: 8),
-            _EditOption(
-              label: due == null
-                  ? 'Chọn ngày'
-                  : '${due.day}/${due.month}/${due.year}',
-              icon: 'calendar',
-              action: _pickDay,
-            ),
-            const SizedBox(height: 16),
-            const Text('Giờ hạn', style: fieldStyle),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: _EditOption(
-                    label: _hasTime && due != null
-                        ? 'Giờ  ${due.hour.toString().padLeft(2, '0')}'
-                        : 'Giờ  —',
-                    action: due == null ? null : _pickTime,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _EditOption(
-                    label: _hasTime && due != null
-                        ? 'Phút  ${due.minute.toString().padLeft(2, '0')}'
-                        : 'Phút  —',
-                    action: due == null ? null : _pickTime,
-                  ),
-                ),
-              ],
-            ),
-            if (due != null)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: () => setState(() {
-                    _due = null;
-                    _hasTime = false;
-                  }),
-                  child: const Text('Xóa hạn'),
-                ),
-              )
-            else
-              const SizedBox(height: 16),
-            const Text('Ưu tiên', style: fieldStyle),
-            Slider(
-              value: _priority.index.toDouble(),
-              max: 2,
-              divisions: 2,
-              label: _priority.label,
-              activeColor: const Color(0xFF494DB6),
-              semanticFormatterCallback: (value) =>
-                  Priority.values[value.round()].label,
-              onChanged: (value) =>
-                  setState(() => _priority = Priority.values[value.round()]),
-            ),
-            Row(
-              children: Priority.values
-                  .map(
-                    (value) => Expanded(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => setState(() => _priority = value),
-                        child: Text(
-                          value.label,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: NextColors.navy,
-                            fontWeight: _priority == value
-                                ? FontWeight.w800
-                                : FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: NextButton(
-                    'Hủy',
-                    primary: false,
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: NextButton(
-                    'Lưu thay đổi',
-                    arrow: true,
-                    onPressed: _title.text.trim().isEmpty ? null : _save,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _EditOption extends StatelessWidget {
-  const _EditOption({required this.label, required this.action, this.icon});
-  final String label;
-  final VoidCallback? action;
-  final String? icon;
-
-  @override
-  Widget build(BuildContext context) => TextButton(
-    onPressed: action,
-    style: TextButton.styleFrom(
-      minimumSize: const Size.fromHeight(48),
-      foregroundColor: NextColors.navy,
-      backgroundColor: icon == null ? NextColors.soft : NextColors.mist,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    ),
-    child: Row(
-      children: [
-        if (icon case final name?) ...[
-          NextIcon(name, size: 14),
-          const SizedBox(width: 8),
-        ],
-        Expanded(
-          child: Text(
-            label,
-            textAlign: icon == null ? TextAlign.center : TextAlign.start,
-          ),
-        ),
-      ],
-    ),
   );
 }

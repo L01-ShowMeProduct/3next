@@ -3,44 +3,20 @@
 % Mục 2.2 của đề. Người phụ trách: Thành (backend), Quân (tích hợp), Khoa (ứng dụng).
 
 \section{Kiến trúc tổng thể}
-Ứng dụng Android gọi REST API của backend NestJS. Backend chạy trên Azure App Service (repo \texttt{3next-server}) và ghi dữ liệu ra tệp JSON. Việc tách câu thành các việc do parser trong backend làm, ở chế độ \texttt{local} (luật tiếng Việt) hoặc \texttt{gemini}. Giọng nói do dịch vụ nhận dạng của hệ thống xử lý, ứng dụng chỉ nhận văn bản. Các thành phần trong ứng dụng (lưu cục bộ, thông báo, widget, Sentry) được mô tả ở các mục sau.
+Hệ thống \app{} được thiết kế theo kiến trúc khách--chủ (\emph{client--server}), gồm hai phân hệ chính giao tiếp qua giao diện \textbf{REST API \texttt{/v2}} trên nền HTTPS và kết nối với ba dịch vụ bên ngoài:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Phân hệ ứng dụng di động Android:} xây dựng bằng Flutter kết hợp mã gốc Android, đảm nhận giao diện tương tác (ghi việc, duyệt bản nháp, xem Top~3), kết nối API kèm khóa định danh bản cài, lưu trữ cục bộ kèm hàng đợi ngoại tuyến, và điều phối thông báo nhắc việc cùng widget màn hình chính.
+\item \textbf{Phân hệ máy chủ Backend:} xây dựng bằng NestJS và triển khai trên Azure App Service Linux, cung cấp cổng REST API xác thực và cách ly dữ liệu theo từng bản cài, thực thi bộ tách công việc tiếng Việt cùng thuật toán xếp hạng Top~3, và lưu bền dữ liệu công việc vào kho tệp JSON phân vùng.
+\item \textbf{Các dịch vụ ngoài:} dịch vụ nhận dạng giọng nói có sẵn của hệ điều hành Android (chuyển lời nói tiếng Việt thành văn bản ngay trên thiết bị), nền tảng Sentry (thu thập báo cáo lỗi phía ứng dụng) và Google Gemini API (chế độ tách việc bằng AI tùy chọn phía máy chủ).
+\end{itemize}
 
-Hình~\ref{fig:kien-truc} mô tả các thành phần của hệ thống và hướng gọi giữa chúng:
+Hình~\ref{fig:kien-truc} biểu diễn Component Diagram mô tả kiến trúc tổng thể và mối quan hệ phụ thuộc giữa các thành phần:
 
 \begin{figure}[H]
-\centering
-\begin{tikzpicture}[
-  box/.style={draw, rounded corners=3pt, minimum height=10mm, text width=3.5cm, align=center, font=\small, fill=blue!6},
-  ext/.style={draw, rounded corners=3pt, minimum height=9mm, text width=3.3cm, align=center, font=\small, fill=gray!12},
-  grp/.style={draw, dashed, rounded corners=5pt, inner sep=3mm},
-  arr/.style={-{Stealth[length=2.2mm]}, thick},
-  lab/.style={font=\scriptsize, midway, fill=white, inner sep=1pt}
-]
-\node[box] (ui) at (0,0) {Màn hình Flutter\\(ghi việc, xác nhận, Top 3)};
-\node[box] (api) at (0,-2.0) {\texttt{capture\_api}\\gọi REST};
-\node[box] (store) at (0,-4.0) {Lưu cục bộ\\\texttt{shared\_preferences}\\(bản lưu Top 3, hàng đợi)};
-\node[box] (voice) at (4.4,0) {Kotlin\\\texttt{RecognizerIntent}};
-\node[box] (notif) at (4.4,-4.0) {Thông báo nhắc việc\\và widget Top 3};
-\node[ext] (sentry) at (0,2.3) {Sentry\\(báo lỗi)};
-\node[ext] (gsr) at (4.4,2.3) {Nhận dạng giọng nói\\của hệ thống};
-\begin{scope}[on background layer]
-\node[grp, fit=(ui)(api)(store)(voice)(notif), label={[font=\small]below:Ứng dụng Android}] {};
-\end{scope}
-\node[box] (be) at (9.4,-2.0) {Backend NestJS\\\texttt{/v2/captures}, \texttt{/v2/tasks}\\parser \texttt{local} hoặc \texttt{gemini}};
-\node[box] (file) at (9.4,-4.4) {Tệp JSON\\\texttt{/home/data} trên Azure};
-\node[ext] (gem) at (9.4,0.3) {Gemini API\\(tùy chọn)};
-\draw[arr] (ui) -- (api);
-\draw[arr] (api) -- (store);
-\draw[arr] (ui) -- (voice);
-\draw[arr] (voice) -- (gsr);
-\draw[arr] (api) -- node[lab]{HTTPS} (be);
-\draw[arr] (be) -- (file);
-\draw[arr] (be) -- (gem);
-\draw[arr, dashed] (ui) -- (sentry);
-\draw[arr] (store) -- (notif);
-\end{tikzpicture}
-\caption{Kiến trúc tổng thể: ứng dụng Android gọi backend NestJS chạy trên Azure App Service; dữ liệu lưu ở tệp JSON}
-\label{fig:kien-truc}
+  \centering
+  \includegraphics[width=1\textwidth]{figures/component.png}
+  \caption{Kiến trúc tổng thể của hệ thống }
+  \label{fig:kien-truc}
 \end{figure}
 
 \section{Phân hệ ứng dụng di động}
@@ -110,7 +86,102 @@ Trên máy ảo, khi người dùng không nói gì, màn nhận dạng tự đ�
 \todo{thử nói trên điện thoại thật, chụp hộp xin quyền micro và kết quả nhận dạng; nếu có đo thì ghi số lần nhận dạng đúng và sai}
 
 \section{Phân hệ Backend}
-Backend dùng NestJS với Swagger, gồm hai nhóm API là \texttt{Tasks} và \texttt{Captures}. Mọi đường dẫn nằm dưới \texttt{/v2} và yêu cầu tiêu đề \texttt{Authorization: Bearer} kèm khóa của bản cài (mô tả bên dưới). Luồng chính: tạo capture, tách việc (\texttt{parse}), rồi xác nhận (\texttt{confirm}) để tạo task. Parser có hai chế độ: \texttt{local} (quy tắc chạy trên máy chủ) và \texttt{gemini} (gọi Gemini API). Thời gian tính theo múi giờ \texttt{Asia/Ho\_Chi\_Minh} và lưu dưới dạng UTC. Danh sách việc (\texttt{Task}) được lưu ra tệp JSON (\texttt{tasks-v2.json}, chia theo từng bản cài), ghi vào tệp tạm rồi đổi tên để tệp đang dùng không bị ghi dở, nên còn nguyên sau khi máy chủ khởi động lại. Ghi chú đang xử lý (\texttt{Capture}) chỉ nằm trong bộ nhớ, vì đó là trạng thái tạm của luồng tách việc, và ứng dụng tạo lại được nếu mất. Thư mục lưu lấy từ biến môi trường \texttt{DATA\_DIR}, mặc định là \texttt{/home/data} khi chạy trên Azure App Service. Không đặt thư mục thì dữ liệu chỉ ở trong bộ nhớ, như khi chạy kiểm thử. Máy chủ chạy trên Azure App Service (tên \texttt{threenext-server}). \todo{Thành: xác nhận dữ liệu còn sau khi khởi động lại App Service trên Azure, và cách xử lý khi máy chủ ngủ}
+
+Phân hệ Backend đảm nhiệm xử lý nghiệp vụ cốt lõi của hệ thống, bao gồm xác thực và cách ly dữ liệu theo từng bản cài đặt, phân tích ghi chú tiếng Việt thành danh sách công việc, chuẩn hóa thời hạn theo UTC, xếp hạng Top 3 kèm giải thích và lưu trữ dữ liệu bền vững.
+
+\subsection{Công nghệ sử dụng và cấu trúc mô-đun}
+
+Backend được xây dựng trên \textbf{Node.js} (phiên bản $\ge 22$), \textbf{TypeScript~5} và framework \textbf{NestJS~10}, sử dụng nền tảng Express thông qua \texttt{@nestjs/platform-express}. Mã nguồn tại \texttt{backend/src} được tổ chức thành bốn nhóm chức năng:
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Khởi tạo và cấu hình chung (\texttt{main.ts}, \texttt{setup.ts}, \texttt{app.module.ts}, \texttt{health.controller.ts}):} Hàm \texttt{configureApp} được tách khỏi \texttt{main.ts} để dùng chung cấu hình giữa máy chủ và bộ kiểm thử HTTP (\texttt{test/api.test.cjs}). Thành phần này cấu hình CORS, thiết lập tiêu đề \texttt{Cache-Control: private, no-store} cho toàn bộ API \texttt{/v2}, đồng thời kích hoạt \texttt{ValidationPipe} với \texttt{whitelist: true, transform: true}, kết hợp \texttt{class-validator} và \texttt{class-transformer} để kiểm tra và chuẩn hóa dữ liệu đầu vào theo DTO. Tài liệu OpenAPI 2.0 được tạo tự động bằng \texttt{@nestjs/swagger} tại \texttt{/api}, với \texttt{persistAuthorization: false} nhằm hạn chế lưu thông tin xác thực trên trình duyệt dùng chung. Endpoint \texttt{GET /healthz} cung cấp trạng thái sẵn sàng, phiên bản API (\texttt{apiVersion: 2}) và quy ước thời gian (\texttt{timeSemantics: "utc"}).
+
+\item \textbf{Mô-đun quản lý công việc (\texttt{src/tasks}):} Bao gồm \texttt{TasksModule}, \texttt{TasksController}, \texttt{TasksService} và bốn DTO: \texttt{CreateTaskDto}, \texttt{UpdateTaskDto}, \texttt{UpdateStatusDto}, \texttt{ReorderTasksDto}. Mô-đun cung cấp các chức năng tạo, truy vấn, cập nhật, chuyển trạng thái \texttt{open}/\texttt{done}, sắp xếp thủ công (\texttt{reorder}) và tạo hàng loạt (\texttt{bulkCreate}). Khi trạng thái thay đổi, trường \texttt{completedAt} được tự động thiết lập hoặc xóa tương ứng. Mô-đun đồng thời thực hiện chấm điểm, xếp hạng và tạo giải thích cho Top 3 công việc.
+
+\item \textbf{Mô-đun tiếp nhận và phân tích ghi chú (\texttt{src/captures}):} Gồm \texttt{CapturesModule}, \texttt{CapturesController}, \texttt{CapturesService} và các DTO \texttt{CreateCaptureDto}, \texttt{ParseCaptureDto}, \texttt{ConfirmCaptureDto}, \texttt{DraftEditDto}. Mô-đun quản lý vòng đời ghi chú qua các trạng thái \texttt{draft}, \texttt{pending} và \texttt{review}, trước khi người dùng xác nhận chuyển thành công việc hoặc hủy bỏ.
+
+\item \textbf{Thành phần dùng chung (\texttt{src/shared}):} Chứa các kiểu dữ liệu (\texttt{types.ts}), cơ chế xác thực và phân vùng dữ liệu theo bản cài đặt (\texttt{installation.ts}), bộ lưu trữ JSON nguyên tử (\texttt{json-store.ts}), thành phần chuẩn hóa thời hạn UTC (\texttt{deadline.ts}) và bộ phân tích tiếng Việt theo quy tắc (\texttt{parse-local.ts}).
+\end{itemize}
+
+\subsection{Xác thực và cách ly dữ liệu}
+
+Từ phiên bản RC3, các yêu cầu đến \texttt{/v2/tasks} và \texttt{/v2/captures} đều được xác thực thông qua provider \texttt{Installation} với phạm vi khởi tạo theo từng yêu cầu (\texttt{Scope.REQUEST}). Trên Android, lớp \texttt{Installation.kt} tạo khóa bí mật ngẫu nhiên 32 byte (256 bit) bằng \texttt{SecureRandom}. Khóa được lưu nguyên tử thông qua \texttt{AtomicFile} tại thư mục không sao lưu \texttt{noBackupFilesDir/installation-v2}, cho phép ứng dụng Flutter và widget Top 3 sử dụng chung định danh bản cài đặt.
+
+Khi tiếp nhận yêu cầu, \texttt{Installation} kiểm tra tiêu đề \texttt{Authorization} theo biểu thức chính quy \texttt{/\textasciicircum Bearer ([a-f0-9]\{64\})\$/i}. Yêu cầu thiếu khóa hoặc sai định dạng bị từ chối với mã \texttt{401 Unauthorized}. Đối với khóa hợp lệ, máy chủ sử dụng \texttt{SHA-256} thông qua mô-đun \texttt{node:crypto} để tạo định danh phân vùng \texttt{owner}, sau đó chỉ truy xuất dữ liệu tương ứng trong \texttt{PrivateStore}.
+
+Cơ chế này bảo đảm ba nguyên tắc: khóa bí mật gốc không được lưu trên máy chủ hoặc ghi vào tệp JSON; định danh phân vùng không được lấy từ dữ liệu do máy khách tự khai báo; và dữ liệu dùng chung từ phiên bản RC2 (\texttt{tasks.json}) không được nhập vào kho mới, hạn chế nguy cơ truy cập chéo giữa các bản cài đặt.
+
+\subsection{Xử lý và phân tích ghi chú thành công việc}
+
+Khi nhận yêu cầu \texttt{POST /v2/captures/:id/parse}, \texttt{CapturesService} chuyển bản ghi sang trạng thái \texttt{pending}. Trong thời gian xử lý, các yêu cầu phân tích lặp lại hoặc xóa cùng bản ghi bị từ chối với mã \texttt{409 Conflict}. Hệ thống hỗ trợ hai chế độ phân tích:
+
+\paragraph{Chế độ xử lý theo quy tắc tại máy chủ (\texttt{engine = "local"}).}
+Hàm \texttt{parseLocal} phân tích văn bản tiếng Việt có độ dài từ 1 đến 12\,000 ký tự theo quy trình tất định, không phụ thuộc dịch vụ bên ngoài, gồm bốn bước:
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Chuẩn hóa văn bản:} Chuyển văn bản về dạng Unicode dựng sẵn (\texttt{NFC}), chuẩn hóa từ ``mốt'' thành ``ngày mốt'' để tránh nhầm lẫn với số ``một''. Đồng thời, hệ thống tạo bản đối chiếu không dấu bằng chuẩn phân rã \texttt{NFD} và chuyển ký tự \texttt{đ} thành \texttt{d}, hỗ trợ xử lý thống nhất văn bản có dấu và không dấu.
+
+\item \textbf{Phân tách công việc:} Văn bản được chia theo dấu chấm phẩy, xuống dòng và các dấu kết thúc câu (\texttt{;}, \texttt{.}, \texttt{!}, \texttt{?}). Hệ thống tiếp tục phân tách tại dấu phẩy hoặc từ nối (\emph{và}, \emph{rồi}, \emph{sau đó}) khi phía sau xuất hiện cụm thời gian kết hợp với động từ hành động phổ biến như \emph{nộp}, \emph{gửi}, \emph{họp}, \emph{mua}, \emph{đọc}, \emph{làm}, \emph{ôn} hoặc \emph{báo cáo}. Số lượng kết quả được giới hạn tối đa 60 công việc mỗi lần. Điều kiện nhận diện động từ giúp hạn chế phân tách sai các câu liệt kê, chẳng hạn ``Mua sách, bút, giấy và vở''.
+
+\item \textbf{Trích xuất thời hạn:} Các biểu thức thời gian được quy chiếu theo \texttt{capturedAt} và múi giờ Việt Nam (\texttt{Asia/Ho\_Chi\_Minh}, UTC+7), không phụ thuộc múi giờ của máy chủ. Bộ phân tích nhận diện năm nhóm biểu thức:
+\begin{itemize}[leftmargin=*]
+    \item Ngày tuyệt đối: \texttt{dd/mm(/yyyy)}. Nếu thiếu năm và ngày đã qua, hệ thống chuyển sang năm kế tiếp; ngày không hợp lệ, chẳng hạn \texttt{31/11}, được gắn cảnh báo \texttt{warning}.
+    \item Khoảng thời gian: các cụm \emph{sau N ngày}, \emph{trong N ngày}.
+    \item Ngày tương đối: \emph{hôm nay}, \emph{ngày mai}, \emph{mai}, \emph{ngày mốt}, \emph{ngày kia}. Hệ thống loại trừ các trường hợp \emph{Mai} là danh xưng khi đi sau \emph{cho}, \emph{bạn}, \emph{chị} hoặc \emph{anh}.
+    \item Thứ trong tuần: từ \emph{thứ hai} đến \emph{chủ nhật}, các dạng viết tắt \emph{T2}--\emph{T7}, \emph{CN}, kết hợp với \emph{tuần này}, \emph{tuần sau} và tiền tố \emph{trước}. Ví dụ, ``trước T7'' được quy đổi về cuối ngày thứ Sáu.
+    \item Mốc tuần: \emph{cuối tuần}, \emph{đầu tuần sau} và \emph{trước tuần sau}.
+\end{itemize}
+
+Nếu nhận diện được giờ cụ thể như \emph{9h}, \emph{14h30} hoặc \emph{3 giờ chiều}, hệ thống đặt \texttt{hasTime = true}. Trường hợp chỉ có ngày, thời hạn được đặt tại 23:59 theo giờ Việt Nam (tương ứng \texttt{16:59:00.000Z}) và \texttt{hasTime = false}. Nếu có giờ nhưng không xác định được ngày, trường \texttt{due} giữ giá trị \texttt{null} và phát sinh cảnh báo. Kết quả cuối cùng được chuyển sang định dạng ISO~8601 UTC.
+
+\item \textbf{Trích xuất thời lượng, xác định ưu tiên và chuẩn hóa tiêu đề:} Hệ thống nhận diện thời lượng thông qua các biểu thức như \emph{khoảng}, \emph{mất}, \emph{dành}, \emph{trong N phút/tiếng} hoặc \emph{N tiếng}, với giới hạn tối đa 1\,440 phút. Mức ưu tiên được xác định theo thứ tự: nhãn ưu tiên tường minh (\texttt{high}/\texttt{medium}/\texttt{low}); từ khóa giảm nhẹ (\emph{không gấp}, \emph{lúc rảnh} $\rightarrow$ \texttt{low}); từ khóa khẩn cấp (\emph{gấp}, \emph{khẩn cấp}, \emph{quan trọng} $\rightarrow$ \texttt{high}); thời hạn trong vòng 24 giờ ($\rightarrow$ \texttt{high}); và mặc định \texttt{medium}. Cuối cùng, các cụm thời gian, thời lượng và giới từ liên quan ở cuối câu (\emph{trước}, \emph{lúc}, \emph{vào}, \emph{hạn}, \emph{deadline}) được loại bỏ khỏi tiêu đề; chữ cái đầu được viết hoa.
+\end{itemize}
+
+\paragraph{Chế độ sử dụng mô hình ngôn ngữ (\texttt{engine = "gemini"}).}
+Ở chế độ này, Backend gọi trực tiếp REST API \texttt{v1beta/models/\{model\}:generateContent} của Google Gemini và yêu cầu kết quả JSON thông qua cấu hình \texttt{responseMimeType: "application/json"}. Khóa API và tên mô hình được lấy từ tham số yêu cầu hoặc biến môi trường \texttt{GEMINI\_API\_KEY}, \texttt{GEMINI\_MODEL}. Tên mô hình được kiểm tra định dạng nhằm hạn chế nguy cơ chèn đường dẫn.
+
+Thời gian chờ toàn trình được kiểm soát bằng \texttt{AbortSignal.timeout} và cấu hình \texttt{GEMINI\_TIMEOUT\_MS}. Giá trị mặc định là 30\,000\,ms, phạm vi cho phép từ 1 đến 120\,000\,ms, bao gồm cả thời gian đọc phản hồi. Nội dung ghi chú được mã hóa bằng \texttt{JSON.stringify} trước khi đưa vào prompt. Kết quả từ Gemini phải vượt qua bước hậu kiểm, bao gồm: số lượng công việc từ 1 đến 60; tiêu đề không rỗng và không vượt quá 1\,000 ký tự; thời hạn phải được chuẩn hóa qua \texttt{normalizeDue}. Giá trị thời hạn phải tuân theo ISO~8601 với hậu tố \texttt{Z} hoặc độ lệch múi giờ, nhằm loại bỏ các chuỗi ngày không xác định múi giờ.
+
+Khi xảy ra quá thời gian chờ (\texttt{504 Gateway Timeout}) hoặc dữ liệu trả về không hợp lệ (\texttt{400}/\texttt{502}), \texttt{CapturesService} khôi phục trạng thái bản ghi về \texttt{draft}, cho phép người dùng thực hiện lại thao tác phân tích.
+
+\subsection{Quản lý và xếp hạng công việc}
+
+Khi nhận yêu cầu \texttt{GET /v2/tasks?status=open\&ranked=true}, \texttt{TasksService} lọc các công việc có trạng thái \texttt{open} và thực hiện xếp hạng theo hai mức ưu tiên:
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Thứ tự thủ công:} Các công việc có \texttt{manualOrder != null} được ưu tiên hiển thị trước và sắp xếp theo \texttt{manualOrder} tăng dần. Lý do đi kèm là \emph{``Bạn đã tự sắp xếp việc này''}.
+
+\item \textbf{Điểm xếp hạng tự động:} Các công việc còn lại được tính điểm theo công thức:
+\[
+\mathrm{rankValue}(t,\mathrm{now}) = P(t) + U(t,\mathrm{now})
+\]
+Trong đó, điểm ưu tiên $P(t)$ lần lượt là $50$ (\texttt{high}), $20$ (\texttt{medium}) và $0$ (\texttt{low}). Điểm độ gấp $U(t,\mathrm{now})$ được xác định theo số giờ còn lại:
+\[
+h = \frac{\mathrm{due} - \mathrm{now}}{3\,600\,000}
+\]
+Các mức điểm được quy định như sau: quá hạn ($h < 0$) cộng $120$ điểm; hạn trong 6 giờ ($h \le 6$) cộng $90$ điểm; trong 24 giờ ($h \le 24$) cộng $60$ điểm; trong 3 ngày ($h \le 72$) cộng $35$ điểm; trong 7 ngày ($h \le 168$) cộng $15$ điểm; các trường hợp còn lại hoặc không có thời hạn được cộng $0$ điểm. Khi bằng điểm, công việc có thời hạn sớm hơn được ưu tiên; nếu tiếp tục bằng nhau, hệ thống xét thời điểm tạo \texttt{createdAt} theo thứ tự tăng dần.
+\end{itemize}
+
+Hàm \texttt{rankReason} tạo giải thích tiếng Việt dựa trên mức ưu tiên và ngưỡng thời gian tương ứng, chẳng hạn \emph{``Quá hạn 1 ngày, ưu tiên cao''}, \emph{``Hạn trong 6 giờ tới''} hoặc \emph{``Chưa có hạn, ưu tiên thấp''}. Trường \texttt{reason} được tính tại thời điểm truy vấn thay vì lưu trong tệp dữ liệu. Nhờ đó, nội dung giải thích phản ánh mức độ khẩn cấp hiện tại và thống nhất với thứ tự xếp hạng.
+
+\subsection{Lưu trữ dữ liệu và bảo đảm tính bền vững}
+
+\paragraph{Cơ chế lưu trữ nguyên tử.}
+Hệ thống áp dụng cơ chế lưu trữ khác nhau cho hai loại dữ liệu. \texttt{Capture} được lưu trong bộ nhớ bằng \texttt{Map}, phân vùng theo \texttt{owner}, do chỉ phục vụ giai đoạn ghi chú và phân tích tạm thời. Trong khi đó, \texttt{Task} được lưu bền vững vào tệp \texttt{tasks-v2.json} thông qua lớp \texttt{JsonFileStore}.
+
+Mỗi thao tác làm thay đổi dữ liệu, bao gồm tạo mới, xác nhận hàng loạt, cập nhật, chuyển trạng thái, sắp xếp hoặc xóa, đều kích hoạt quy trình ghi tệp. Hệ thống tạo thư mục đích nếu chưa tồn tại, tuần tự hóa dữ liệu thành tệp tạm \texttt{tasks-v2.json.tmp}, sau đó sử dụng \texttt{renameSync} để thay thế tệp chính. Cơ chế ghi tệp tạm và đổi tên nguyên tử hạn chế tình trạng dữ liệu bị ghi dở khi tiến trình dừng đột ngột. Khi khởi động, nếu tệp không thể phân tích do sai cú pháp JSON, hệ thống bắt ngoại lệ và khởi tạo danh sách rỗng thay vì làm gián đoạn quá trình khởi chạy máy chủ.
+
+\paragraph{Triển khai đám mây và bảo toàn dữ liệu.}
+Backend được triển khai trên \textbf{Azure App Service Linux}, gói Basic B1, với tên dịch vụ \texttt{threenext-server}. Quy trình cài đặt, chạy 37 bài kiểm thử và triển khai được tự động hóa bằng GitHub Actions từ kho mã \texttt{3next-server}.
+
+Lớp \texttt{JsonFileStore} xác định vị trí lưu trữ thông qua biến môi trường \texttt{DATA\_DIR}. Khi phát hiện biến \texttt{WEBSITE\_SITE\_NAME} của Azure App Service nhưng chưa có \texttt{DATA\_DIR}, hệ thống mặc định sử dụng đường dẫn \texttt{/home/data/tasks-v2.json}. Trên Azure App Service Linux, thư mục \texttt{/home} cung cấp vùng lưu trữ bền vững bên ngoài container ứng dụng, giúp dữ liệu được duy trì qua các lần khởi động lại hoặc triển khai phiên bản mới. Trong môi trường phát triển và kiểm thử, khi không cấu hình \texttt{DATA\_DIR}, dữ liệu chỉ được lưu trong RAM nhằm bảo đảm tính độc lập giữa các ca kiểm thử.
+
+Ngoài cấu hình triển khai trên Azure, kho mã còn cung cấp \texttt{Dockerfile} đa tầng dựa trên \texttt{node:22-alpine}. Quá trình đóng gói thực hiện \texttt{npm test} và \texttt{npm prune --omit=dev}. Tệp \texttt{render.yaml} cũng được chuẩn bị cho phương án triển khai dự phòng. Do sử dụng tệp JSON làm cơ chế lưu trữ, Backend được vận hành theo mô hình một tiến trình duy nhất (\textit{single instance}) nhằm hạn chế xung đột khi ghi dữ liệu đồng thời.
+
+\paragraph{Xử lý trạng thái nghỉ và khởi động lạnh.}
+Sau thời gian nhàn rỗi hoặc khi máy chủ khởi động lại, yêu cầu đầu tiên có thể mất thêm thời gian do quá trình khởi tạo Node.js, NestJS hoặc chờ phản hồi từ Gemini. Để xử lý tình huống này, Backend cung cấp endpoint \texttt{/healthz} không yêu cầu xác thực và không truy xuất đĩa, phục vụ việc kiểm tra trạng thái sẵn sàng từ hạ tầng đám mây.
+
+Ở phía ứng dụng di động, lớp \texttt{CaptureApi} giới hạn thời gian thiết lập kết nối TCP ở 8 giây (\texttt{connectionTimeout}), đồng thời đặt tổng thời gian chờ phản hồi là 65 giây. Giá trị này cho phép hệ thống đáp ứng cả thời gian khởi động máy chủ và thời hạn mặc định 30 giây của Gemini. Nếu yêu cầu vượt quá thời gian chờ hoặc mất kết nối, ứng dụng xử lý các ngoại lệ \texttt{TimeoutException}/\texttt{SocketException}, chuyển sang hiển thị dữ liệu từ kho ngoại tuyến \texttt{OfflineStore} và giữ nguyên nội dung ghi chú đang nhập. Người dùng có thể chọn \emph{Dùng lại} để tiếp tục thao tác mà không phải nhập lại dữ liệu.
 
 \section{Công nghệ và thư viện}
 Bảng~\ref{tab:cong-nghe} tổng hợp các công nghệ và thư viện chính của dự án:
@@ -121,7 +192,7 @@ Bảng~\ref{tab:cong-nghe} tổng hợp các công nghệ và thư viện chính
 \hline
 Ứng dụng di động & Flutter (Dart)\\
 \hline
-Backend & NestJS, class-validator, Swagger\\
+Backend & Node.js 22+, TypeScript 5, NestJS 10, \texttt{class-validator}, \texttt{class-transformer}, \texttt{@nestjs/swagger}, Azure App Service Linux, Docker\\
 \hline
 Giám sát lỗi & Sentry (\texttt{sentry\_flutter})\\
 \hline
@@ -136,6 +207,7 @@ CI/CD & GitHub Actions: kiểm thử tự động ở repo \texttt{3next}, build
 \section{Các quyết định kỹ thuật và lý do}
 \begin{itemize}[leftmargin=*]
 \item \textbf{Flutter:} \todo{lý do của nhóm, ví dụ đã có bản chạy được từ giai đoạn demo}
-\item \textbf{Parser chạy trên máy chủ:} \todo{lý do}
-\item \textbf{Cách ly dữ liệu mà không có tài khoản:} mỗi bản cài Android tự sinh một khóa ngẫu nhiên 256 bit, lưu trong vùng không sao lưu của máy và dùng chung giữa ứng dụng và widget. Ứng dụng gửi khóa này trong tiêu đề \texttt{Authorization: Bearer}. Máy chủ chỉ lưu mã băm SHA-256 của khóa, dùng nó để chọn đúng phần dữ liệu của bản cài đó, và không tin mã định danh nào do máy khách tự khai. Nhờ vậy người dùng không thấy việc của nhau. Hạn chế: chưa có tài khoản, nên dữ liệu gắn với bản cài trên máy, gỡ ứng dụng thì mất khóa và không lấy lại được việc đã lưu. Nhóm đã có nhánh thử PostgreSQL và JWT (\texttt{feature/backend-database}) nhưng chưa dùng. \todo{xác nhận lý do của nhóm}
+\item \textbf{Parser chạy trên máy chủ:} đặt bộ phân tích tiếng Việt và thuật toán xếp hạng ở backend giúp mọi bản cài dùng chung một nguồn xử lý thống nhất. Khi phát hiện mẫu câu tiếng Việt mới hoặc lỗi tách câu từ người dùng thử (như từ ``mốt'', ``săn sale'', ``trước T7''), nhóm chỉ cần cập nhật và triển khai lại máy chủ để có hiệu lực ngay mà không bắt người dùng cài lại tệp APK nếu giao diện không đổi. Đồng thời, kiến trúc này cho phép chuyển đổi linh hoạt giữa chế độ quy tắc (\texttt{local}) và mô hình AI (\texttt{gemini}) mà vẫn giữ khóa bí mật \texttt{GEMINI\_API\_KEY} an toàn trong biến môi trường của máy chủ thay vì nhúng vào ứng dụng máy khách, và đảm bảo cách quy đổi múi giờ \texttt{Asia/Ho\_Chi\_Minh} sang UTC luôn đồng nhất với bộ chấm điểm xếp hạng Top~3.
+\item \textbf{Lưu bền bằng tệp JSON nguyên tử thay vì cơ sở dữ liệu quan hệ:} ở quy mô MVP chạy một tiến trình trên Azure App Service Linux, việc ghi tệp \texttt{tasks-v2.json} vào phân vùng bền \texttt{/home/data} bằng kỹ thuật ghi tệp tạm rồi đổi tên (\texttt{renameSync}) đáp ứng đủ nhu cầu bảo toàn dữ liệu qua các lần khởi động lại, không tốn thêm chi phí vận hành máy chủ PostgreSQL riêng, khởi động tức thì và dễ kiểm thử hồi quy bằng thư mục tạm. Đánh đổi của phương án này là chưa hỗ trợ mở rộng ngang nhiều instance ghi đồng thời và chưa có truy vấn quan hệ phức tạp.
+\item \textbf{Cách ly dữ liệu mà không có tài khoản:} mỗi bản cài Android tự sinh một khóa ngẫu nhiên 256 bit, lưu trong vùng không sao lưu của máy và dùng chung giữa ứng dụng và widget. Ứng dụng gửi khóa này trong tiêu đề \texttt{Authorization: Bearer}. Máy chủ chỉ lưu mã băm SHA-256 của khóa, dùng nó để chọn đúng phần dữ liệu của bản cài đó, và không tin mã định danh nào do máy khách tự khai. Nhờ vậy người dùng không thấy việc của nhau mà vẫn giữ được trải nghiệm mở ứng dụng là ghi việc ngay, không bị cản bởi bước đăng ký tài khoản và kịp khắc phục triệt để phản hồi nghiêm trọng từ đợt thử RC2. Hạn chế: chưa có tài khoản người dùng, nên dữ liệu gắn với bản cài trên máy, gỡ ứng dụng thì mất khóa và không lấy lại được việc đã lưu. Nhóm từng thử nghiệm nhánh PostgreSQL và đăng nhập JWT (\texttt{feature/backend-database}) nhưng quyết định chọn kiến trúc khóa bản cài trên kho JSON cho bản phát hành để ưu tiên tốc độ ghi việc tức thì và sự ổn định khi triển khai.
 \end{itemize}

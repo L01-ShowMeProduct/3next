@@ -1,101 +1,200 @@
 % !TeX root = ../main.tex
 \chapter{Thiết kế hệ thống}
-% Người phụ trách: Thành (CSDL, API), Quân (luồng dữ liệu).
+% Người phụ trách: Thành (Kiến trúc, CSDL, API), Quân (luồng dữ liệu).
 
-\section{Thiết kế API}
-Mọi API nằm dưới tiền tố \texttt{/v2} và yêu cầu tiêu đề \texttt{Authorization: Bearer} kèm khóa riêng của bản cài. Thiếu hoặc sai khóa thì máy chủ trả mã 401. Đường dẫn cũ không có \texttt{/v2} đã ngừng hoạt động. Bảng~\ref{tab:api} liệt kê các API của backend:
+\section{Mô hình kiến trúc hệ thống}
 
-\begin{tabularx}{\textwidth}{|l|l|X|}
-\hline
-\textbf{Phương thức} & \textbf{Đường dẫn} & \textbf{Mô tả}\\
-\hline
-GET & \texttt{/v2/tasks} & Danh sách việc, lọc theo trạng thái, ưu tiên; \texttt{ranked=true} để xếp hạng\\
-\hline
-POST & \texttt{/v2/tasks} & Tạo việc thủ công\\
-\hline
-PATCH & \texttt{/v2/tasks/:id} & Sửa nội dung việc\\
-\hline
-PATCH & \texttt{/v2/tasks/:id/status} & Đánh dấu hoàn thành hoặc mở lại\\
-\hline
-PATCH & \texttt{/v2/tasks/reorder} & Đổi thứ tự thủ công\\
-\hline
-DELETE & \texttt{/v2/tasks/:id} & Xóa việc\\
-\hline
-GET, POST & \texttt{/v2/captures} & Danh sách, tạo capture mới\\
-\hline
-POST & \texttt{/v2/captures/:id/parse} & Tách việc (\texttt{local} hoặc \texttt{gemini})\\
-\hline
-POST & \texttt{/v2/captures/:id/confirm} & Lưu các việc đã chọn thành task\\
-\hline
-\end{tabularx}
-\captionof{table}{Danh sách API của backend}
-\label{tab:api}
+Hệ thống \app{} áp dụng kiến trúc Client--Server 3 tầng (\emph{3-Tier Client--Server Architecture}), giao tiếp qua RESTful API trên HTTPS. Kiến trúc gồm 3 tầng:
 
-\section{Thiết kế cơ sở dữ liệu}
-Hệ thống không dùng cơ sở dữ liệu quan hệ, nên không có hình ERD. Có hai loại dữ liệu. \texttt{Task} được lưu ra tệp JSON, chia theo từng bản cài, \texttt{Capture} chỉ ở trong bộ nhớ (xem chương 4). Các trường của \texttt{Task}:
-\begin{center}
-\begin{tabular}{|l|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{5.4cm}|}
-\hline
-\textbf{Trường} & \textbf{Kiểu} & \textbf{Ý nghĩa}\\
-\hline
-\texttt{id} & chuỗi (UUID) & Mã việc\\
-\hline
-\texttt{title} & chuỗi & Tên việc\\
-\hline
-\texttt{due} & ISO 8601 UTC hoặc rỗng & Hạn, tính theo múi giờ \texttt{Asia/Ho\_Chi\_Minh}\\
-\hline
-\texttt{hasTime} & đúng/sai & Có giờ cụ thể hay chỉ có ngày\\
-\hline
-\texttt{priority} & \texttt{high}, \texttt{medium}, \texttt{low} & Mức ưu tiên\\
-\hline
-\texttt{minutes} & số hoặc rỗng & Thời lượng, chỉ khi câu nói nêu rõ\\
-\hline
-\texttt{status} & \texttt{open}, \texttt{done} & Trạng thái\\
-\hline
-\texttt{createdAt}, \texttt{completedAt} & ISO 8601 & Thời điểm tạo, hoàn thành\\
-\hline
-\texttt{sourceId} & chuỗi & Mã ghi chú đã sinh ra việc này\\
-\hline
-\texttt{manualOrder} & số hoặc rỗng & Thứ tự do người dùng tự sắp xếp\\
-\hline
-\end{tabular}
-\captionof{table}{Các trường của đối tượng Task}
-\label{tab:task}
-\end{center}
-Danh sách xếp hạng (\texttt{GET /v2/tasks?ranked=true}) trả thêm trường \texttt{reason}, không được lưu, giải thích vị trí của từng việc.
+\begin{itemize}[leftmargin=*]
+\item \textbf{Tầng Máy khách di động (\emph{Offline-Resilient Mobile Client}):} đảm nhiệm giao diện người dùng, giao tiếp API, lưu đệm và hàng đợi thao tác ngoại tuyến; đồng thời tích hợp các chức năng Android như nhận dạng giọng nói, thông báo và widget.
 
-\section{Luồng xử lý chính}
-Hình~\ref{fig:tuan-tu} mô tả luồng xử lý chính từ khi ghi việc đến khi hiển thị Top 3:
+\item \textbf{Tầng Xử lý nghiệp vụ (\emph{Layered Modular Monolith}):} Backend tổ chức thành các mô-đun \texttt{Captures} và \texttt{Tasks}, chịu trách nhiệm xác thực, kiểm tra dữ liệu, phân tích ghi chú, chuẩn hóa thời hạn, quản lý công việc và xếp hạng Top~3. Cấu trúc phân lớp giúp tách biệt giao tiếp, xử lý nghiệp vụ và truy xuất dữ liệu.
+
+\item \textbf{Tầng Lưu trữ dữ liệu (\emph{Hybrid Persistence Tier}):} sử dụng RAM để quản lý các phiên \texttt{Capture} tạm thời và tệp JSON \texttt{/home/data/tasks-v2.json} để lưu bền vững các công việc \texttt{Task}. Cách tổ chức này phân biệt dữ liệu theo vòng đời và yêu cầu lưu trữ.
+\end{itemize}
+
+Hình~\ref{fig:mo-hinh-kien-truc} minh họa cấu trúc ba tầng, ranh giới trách nhiệm và luồng giao tiếp giữa các thành phần trong hệ thống.
 
 \begin{figure}[H]
-\centering
-\begin{tikzpicture}[
-  x=3.3cm, y=-0.78cm,
-  life/.style={dashed, gray},
-  head/.style={draw, rounded corners=2pt, fill=blue!6, font=\small, minimum width=2.6cm, minimum height=7mm, align=center},
-  msg/.style={-{Stealth[length=2mm]}, thick},
-  ret/.style={-{Stealth[length=2mm]}, thick, dashed},
-  t/.style={font=\scriptsize, above, midway, inner sep=1.5pt}
-]
-\node[head] (u) at (0,0) {Người dùng};
-\node[head] (a) at (1,0) {Ứng dụng};
-\node[head] (s) at (2,0) {Backend};
-\node[head] (d) at (3,0) {Tệp dữ liệu};
-\foreach \i in {u,a,s,d} \draw[life] (\i.south) -- ++(0,11.2);
-\draw[msg] (0,1.5) -- node[t]{nhập hoặc nói} (1,1.5);
-\draw[msg] (1,2.6) -- node[t]{\texttt{POST /v2/captures}} (2,2.6);
-\draw[ret] (2,3.4) -- node[t]{capture, nháp} (1,3.4);
-\draw[msg] (1,4.4) -- node[t]{\texttt{POST /v2/captures/:id/parse}} (2,4.4);
-\draw[ret] (2,5.2) -- node[t]{danh sách việc đề xuất} (1,5.2);
-\draw[ret] (1,6.1) -- node[t]{xem và sửa từng việc} (0,6.1);
-\draw[msg] (0,7.0) -- node[t]{bấm Lưu} (1,7.0);
-\draw[msg] (1,7.9) -- node[t]{\texttt{POST /v2/captures/:id/confirm}} (2,7.9);
-\draw[msg] (2,8.7) -- node[t]{ghi các việc} (3,8.7);
-\draw[msg] (1,9.8) -- node[t]{\texttt{GET /v2/tasks?ranked=true}} (2,9.8);
-\draw[ret] (2,10.6) -- node[t]{Top 3 kèm lý do} (1,10.6);
-\draw[ret] (1,11.4) -- node[t]{hiển thị Top 3} (0,11.4);
-\end{tikzpicture}
-\caption{Luồng chính: từ ghi việc đến Top 3. Khi mất mạng ở bước gọi \texttt{POST /v2/captures}, ghi chú được xếp hàng trên máy và gửi lại khi có mạng}
-\label{fig:tuan-tu}
+    \centering
+    \includegraphics[width=1\textwidth]{figures/architecture.png}
+    \caption{Mô hình kiến trúc hệ thống}
+    \label{fig:mo-hinh-kien-truc}
 \end{figure}
 
+\section{Luồng xử lý chính}
+
+Hình~\ref{fig:tuan-tu} minh họa Sequence Diagram mô tả luồng từ khi người dùng ghi chú công việc đến khi hiển thị danh sách Top~3, bao gồm cả nhánh xử lý khi mất kết nối mạng:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/sequence-diagram.png}
+    \caption{Sơ đồ tuần tự UML cho luồng ghi việc và hiển thị Top~3}
+    \label{fig:tuan-tu}
+\end{figure}
+
+Luồng xử lý gồm bốn giai đoạn chính; các yêu cầu nghiệp vụ đều đính kèm khóa Bearer của bản cài:
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Khởi tạo ghi chú:} Người dùng nhập văn bản hoặc chuyển giọng nói thành văn bản. Ứng dụng gửi \texttt{POST /v2/captures} kèm \texttt{mode}. Backend xác thực khóa, tạo \texttt{Capture} ở trạng thái \texttt{draft}, ghi nhận \texttt{capturedAt} và trả về \texttt{id}.
+
+\item \textbf{Phân tích và duyệt bản nháp:} Ứng dụng gọi \texttt{POST /v2/captures/:id/parse} với \texttt{engine: "local"} theo mặc định. Backend chuyển trạng thái sang \texttt{pending}, phân tích ghi chú thành các \texttt{TaskDraft} với thời hạn chuẩn hóa UTC, sau đó chuyển sang \texttt{review}. Người dùng kiểm tra, chọn hoặc chỉnh sửa tiêu đề, thời hạn và mức ưu tiên của từng bản nháp.
+
+\item \textbf{Xác nhận và lưu trữ:} Khi người dùng chọn \emph{Lưu}, ứng dụng gửi \texttt{POST /v2/captures/:id/confirm} kèm \texttt{selectedIds} và \texttt{edits}. Backend kiểm tra tính hợp lệ của dữ liệu, gọi \texttt{TasksService.bulkCreate} để ghi các công việc xuống \texttt{tasks-v2.json} thông qua tệp tạm, rồi xóa \texttt{Capture} khỏi bộ nhớ khi lưu thành công.
+
+\item \textbf{Truy vấn và cập nhật giao diện:} Ứng dụng gọi \texttt{GET /v2/tasks?status=open\&ranked=true} để lấy danh sách công việc đang mở và kết quả xếp hạng. Backend tính điểm, bổ sung \texttt{reason} và trả về \texttt{timeSemantics: "utc"}. Ứng dụng hiển thị ba công việc đứng đầu trên màn hình Top~3, đồng thời cập nhật \texttt{OfflineStore}, lịch nhắc việc và widget màn hình chính.
+\end{enumerate}
+
+\section{Thiết kế cơ sở dữ liệu và cấu trúc lưu trữ}
+
+Do không sử dụng hệ quản trị cơ sở dữ liệu quan hệ, hệ thống không biểu diễn bằng sơ đồ ERD mà tổ chức lưu trữ phân vùng theo từng bản cài. Trong bộ nhớ, lớp \texttt{PrivateStore} quản lý hai bảng ánh xạ (\texttt{Map}) theo định danh \texttt{owner}, là chuỗi 64 ký tự hex biểu diễn mã băm \texttt{SHA-256} của khóa Bearer:
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Kho công việc bền vững (\texttt{tasks-v2.json}):} lưu các phân vùng dưới dạng \texttt{\{ owner: string, tasks: Task[] \}}. Khi một bản cài xóa toàn bộ công việc, phân vùng tương ứng cũng bị loại khỏi bảng ánh xạ trước khi ghi tệp nhằm tránh lưu trữ dữ liệu rỗng.
+\item \textbf{Kho ghi chú tạm (\texttt{drafts}):} lưu các mảng \texttt{Capture[]} riêng theo từng \texttt{owner} trong bộ nhớ, phục vụ quá trình phân tích và duyệt bản nháp. Dữ liệu được giải phóng khi người dùng xác nhận lưu hoặc hủy.
+\end{itemize}
+
+Bảng~\ref{tab:task} mô tả cấu trúc đối tượng \texttt{Task} được lưu bền:
+
+\begin{longtable}{|l|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{6.2cm}|}
+\hline
+\textbf{Trường} & \textbf{Kiểu và ràng buộc} & \textbf{Ý nghĩa}\\
+\hline
+\endhead
+\texttt{id} & chuỗi (UUID v4) & Định danh duy nhất của công việc\\
+\hline
+\texttt{title} & chuỗi (1--1\,000 ký tự) & Tiêu đề sau khi loại bỏ khoảng trắng thừa ở hai đầu\\
+\hline
+\texttt{due} & ISO 8601 UTC hoặc \texttt{null} & Thời hạn theo UTC; ngày không kèm giờ được quy về 23:59 theo \texttt{Asia/Ho\_Chi\_Minh} (\texttt{16:59Z})\\
+\hline
+\texttt{hasTime} & \texttt{boolean} & \texttt{true} nếu hạn có giờ cụ thể; ngược lại là \texttt{false}\\
+\hline
+\texttt{priority} & \texttt{high} $|$ \texttt{medium} $|$ \texttt{low} & Mức ưu tiên, mặc định \texttt{medium}\\
+\hline
+\texttt{minutes} & số nguyên (1--1\,440) hoặc \texttt{null} & Thời lượng ước tính (phút), chỉ gán khi được nêu rõ\\
+\hline
+\texttt{status} & \texttt{open} $|$ \texttt{done} & Trạng thái công việc\\
+\hline
+\texttt{createdAt} & chuỗi ISO 8601 UTC & Thời điểm tạo hoặc xác nhận lưu công việc\\
+\hline
+\texttt{completedAt} & ISO 8601 UTC hoặc \texttt{null} & Thời điểm hoàn thành; đặt lại \texttt{null} khi mở lại công việc\\
+\hline
+\texttt{sourceId} & chuỗi (UUID v4) & Định danh \texttt{Capture} nguồn hoặc UUID tự sinh nếu tạo thủ công\\
+\hline
+\texttt{manualOrder} & số nguyên ($\ge 0$) hoặc \texttt{null} & Thứ tự do người dùng thiết lập; \texttt{null} nếu dùng xếp hạng tự động\\
+\hline
+\end{longtable}
+\captionof{table}{Các trường dữ liệu của đối tượng \texttt{Task}}
+\label{tab:task}
+
+Với truy vấn xếp hạng (\texttt{GET /v2/tasks?ranked=true}), mỗi công việc được bổ sung trường dẫn xuất \texttt{reason} giải thích kết quả xếp hạng; trường này không được lưu trong JSON. Phản hồi đồng thời chứa \texttt{timeSemantics: "utc"} và tổng số phần tử \texttt{total}.
+
+Bảng~\ref{tab:capture} trình bày cấu trúc đối tượng ghi chú tạm \texttt{Capture} và các bản nháp \texttt{TaskDraft}:
+
+\begin{longtable}{|l|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{6.2cm}|}
+\hline
+\textbf{Trường} & \textbf{Kiểu và ràng buộc} & \textbf{Ý nghĩa}\\
+\hline
+\endhead
+\texttt{id} & chuỗi (UUID v4) & Định danh phiên ghi chú\\
+\hline
+\texttt{text} & chuỗi (1--12\,000 ký tự) & Nội dung nhập trực tiếp hoặc nhận dạng từ giọng nói\\
+\hline
+\texttt{capturedAt} & chuỗi ISO 8601 UTC & Thời điểm tiếp nhận, làm mốc tính ngày tương đối\\
+\hline
+\texttt{mode} & \texttt{text} $|$ \texttt{voice} & Hình thức nhập ghi chú\\
+\hline
+\texttt{status} & \texttt{draft} $|$ \texttt{pending} $|$ \texttt{review} & Trạng thái xử lý của ghi chú\\
+\hline
+\texttt{engine} & \texttt{local} $|$ \texttt{gemini} (tùy chọn) & Bộ phân tích được sử dụng\\
+\hline
+\texttt{drafts} & mảng \texttt{TaskDraft[]} (0--60) & Các công việc được đề xuất sau phân tích\\
+\hline
+\texttt{drafts[].selected} & \texttt{boolean} & Cờ chọn lưu bản nháp, mặc định \texttt{true}\\
+\hline
+\texttt{drafts[].warning} & chuỗi (tùy chọn) & Cảnh báo về ngày/giờ không hợp lệ hoặc thiếu ngày khi có giờ\\
+\hline
+\end{longtable}
+\captionof{table}{Các trường dữ liệu của đối tượng \texttt{Capture} và phần tử \texttt{TaskDraft}}
+\label{tab:capture}
+
+Ngoài \texttt{selected} và \texttt{warning}, mỗi \texttt{TaskDraft} chứa các trường dự kiến của một công việc: \texttt{id}, \texttt{title}, \texttt{due}, \texttt{hasTime}, \texttt{priority} và \texttt{minutes}. Hình~\ref{fig:capture-state} mô tả các trạng thái và chuyển tiếp trong vòng đời của đối tượng \texttt{Capture}:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/state-machine.png}
+    \caption{Sơ đồ trạng thái của đối tượng \texttt{Capture}}
+    \label{fig:capture-state}
+\end{figure}
+
+\section{Thiết kế API}
+
+Backend cung cấp RESTful API, trao đổi dữ liệu JSON qua HTTPS và được tài liệu hóa bằng Swagger UI tại \texttt{/api}. Các API nghiệp vụ sử dụng tiền tố \texttt{/v2}, yêu cầu tiêu đề \texttt{Authorization: Bearer <64 ký tự hex>} tương ứng khóa bí mật 256~bit của từng bản cài, đồng thời trả về \texttt{Cache-Control: private, no-store}. Các đường dẫn cũ từ bản RC2 không có tiền tố \texttt{/v2} trả về \texttt{404}. Riêng \texttt{GET /healthz} và trang tài liệu \texttt{/api} không yêu cầu khóa xác thực, phục vụ giám sát và tra cứu API.
+
+Bảng~\ref{tab:api} tổng hợp 14 điểm cuối của Backend:
+
+\begin{longtable}{|l|l|>{\raggedright\arraybackslash}p{6.8cm}|}
+\hline
+\textbf{Phương thức} & \textbf{Đường dẫn} & \textbf{Mô tả và tham số chính}\\
+\hline
+\endhead
+GET & \texttt{/healthz} & Kiểm tra trạng thái; trả \texttt{status: "ok"}, \texttt{apiVersion: 2}, \texttt{timeSemantics: "utc"}; không cần khóa Bearer.\\
+\hline
+GET & \texttt{/v2/tasks} & Liệt kê công việc; lọc theo \texttt{status} (\texttt{open}, \texttt{done}), \texttt{priority} (\texttt{high}, \texttt{medium}, \texttt{low}); \texttt{ranked=true} để xếp hạng việc đang mở kèm \texttt{reason}.\\
+\hline
+POST & \texttt{/v2/tasks} & Tạo công việc thủ công; \texttt{title} dài 1--1\,000 ký tự, tùy chọn \texttt{due}, \texttt{hasTime}, \texttt{priority}, \texttt{minutes}.\\
+\hline
+GET & \texttt{/v2/tasks/:id} & Lấy chi tiết công việc theo UUID trong phân vùng của bản cài.\\
+\hline
+PATCH & \texttt{/v2/tasks/:id} & Cập nhật một phần công việc; \texttt{due: null} sẽ xóa hạn và đặt \texttt{hasTime = false}.\\
+\hline
+PATCH & \texttt{/v2/tasks/:id/status} & Chuyển trạng thái \texttt{done}/\texttt{open}, tự động cập nhật hoặc xóa \texttt{completedAt}.\\
+\hline
+PATCH & \texttt{/v2/tasks/reorder} & Sắp xếp thủ công nhiều việc qua \texttt{orders: [\{id, manualOrder\}]}; khai báo trước \texttt{/:id} để tránh xung đột định tuyến.\\
+\hline
+DELETE & \texttt{/v2/tasks/:id} & Xóa công việc khỏi phân vùng dữ liệu hiện tại.\\
+\hline
+GET & \texttt{/v2/captures} & Liệt kê ghi chú tạm trong phiên, không trả về mảng \texttt{drafts}.\\
+\hline
+POST & \texttt{/v2/captures} & Tạo ghi chú ở trạng thái \texttt{draft}; \texttt{text} tối đa 12\,000 ký tự, \texttt{mode} là \texttt{text} hoặc \texttt{voice}.\\
+\hline
+GET & \texttt{/v2/captures/:id} & Lấy ghi chú và danh sách công việc đề xuất \texttt{drafts}.\\
+\hline
+POST & \texttt{/v2/captures/:id/parse} & Phân tích ghi chú bằng \texttt{engine} (\texttt{local} hoặc \texttt{gemini}), tùy chọn \texttt{model}, \texttt{apiKey}; chuyển sang \texttt{review} khi thành công.\\
+\hline
+POST & \texttt{/v2/captures/:id/confirm} & Xác nhận \texttt{selectedIds} và các chỉnh sửa \texttt{edits} để tạo \texttt{Task}, sau đó xóa \texttt{Capture}; truyền mảng rỗng để hủy.\\
+\hline
+DELETE & \texttt{/v2/captures/:id} & Hủy ghi chú tạm mà không tạo công việc.\\
+\hline
+\end{longtable}
+\captionof{table}{Danh sách các điểm cuối REST API của Backend}
+\label{tab:api}
+
+\paragraph{Kiểm tra dữ liệu và mã trạng thái.}
+Dữ liệu đầu vào được kiểm tra bằng các DTO thông qua \texttt{ValidationPipe}. Riêng \texttt{due}, hàm \texttt{normalizeDue} chỉ chấp nhận \texttt{null} hoặc chuỗi ISO~8601 có hậu tố \texttt{Z} hay độ lệch múi giờ rõ ràng (ví dụ \texttt{+07:00}), sau đó chuẩn hóa về UTC. Chuỗi chỉ có ngày (\texttt{2026-11-10}) hoặc thiếu thông tin múi giờ bị từ chối để tránh phụ thuộc vào cấu hình máy chủ.
+
+Với \texttt{POST /v2/captures/:id/confirm}, Backend kiểm tra \texttt{selectedIds} thuộc tập bản nháp hiện tại và áp dụng thử toàn bộ \texttt{edits} trước khi ghi dữ liệu. Yêu cầu bị từ chối nếu có lỗi như tiêu đề rỗng, ID trùng, chỉnh sửa mục không được chọn hoặc thời hạn không hợp lệ. Việc xác nhận được xử lý nguyên tử: không tạo dữ liệu dở dang và giữ \texttt{Capture} ở trạng thái \texttt{review} để máy khách gửi lại.
+
+Bảng~\ref{tab:ma-http} trình bày các mã phản hồi HTTP:
+
+\begin{longtable}{|c|>{\raggedright\arraybackslash}p{11.6cm}|}
+\hline
+\textbf{Mã HTTP} & \textbf{Ý nghĩa và tình huống áp dụng}\\
+\hline
+\endhead
+\texttt{200}, \texttt{201} & Thành công: truy vấn, cập nhật, xóa (\texttt{200}); tạo tài nguyên, phân tích hoặc xác nhận lưu (\texttt{201}).\\
+\hline
+\texttt{400} & Dữ liệu không hợp lệ: vi phạm DTO, chuỗi rỗng, thời hạn thiếu múi giờ, \texttt{selectedIds}/\texttt{edits} không khớp bản nháp hoặc phản hồi Gemini sai định dạng.\\
+\hline
+\texttt{401} & Thiếu tiêu đề \texttt{Authorization} hoặc khóa Bearer không đúng định dạng 64 ký tự thập lục phân.\\
+\hline
+\texttt{404} & Đường dẫn không tồn tại, bao gồm API cũ thiếu \texttt{/v2}, hoặc không tìm thấy \texttt{Task}/\texttt{Capture} trong phân vùng hiện tại.\\
+\hline
+\texttt{409} & Xung đột trạng thái khi gọi \texttt{parse} lặp lại hoặc \texttt{DELETE} trong lúc \texttt{Capture} ở trạng thái \texttt{pending}.\\
+\hline
+\texttt{502}, \texttt{504} & Lỗi đọc phản hồi Gemini (\texttt{502}) hoặc vượt \texttt{GEMINI\_TIMEOUT\_MS} (\texttt{504}); Backend đưa \texttt{Capture} về \texttt{draft} để thử lại.\\
+\hline
+\end{longtable}
+\captionof{table}{Quy ước mã trạng thái HTTP của Backend}
+\label{tab:ma-http}

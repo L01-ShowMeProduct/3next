@@ -1,5 +1,5 @@
 % !TeX root = ../main.tex
-\chapter{Hiện thực và Kiểm thử}
+\chapter{Kiểm thử và Triển khai}
 % Mục 2.5 của đề. Người phụ trách: Chính, Quân (độ chính xác parser).
 
 \section{Chiến lược kiểm thử}
@@ -32,7 +32,16 @@ Lần chạy đầu tìm ra hai lỗi: câu ``Mai đi khám, mốt đi chợ'' (
 \textbf{Hạn chế:} bộ câu do chính người sửa parser viết, nên kết quả sau khi sửa không phản ánh độ chính xác với câu thật của người dùng. Cần đo lại trên câu thật thu từ buổi kiểm thử người dùng. \todo{bổ sung số liệu trên câu thật}
 
 \section{Kiểm thử tự động}
-Backend có 37 bài kiểm thử (\texttt{npm test}), đều qua tại thời điểm viết (21/12/2026), trong đó có các bài kiểm tra cách ly dữ liệu giữa hai phiên. Ứng dụng di động có 25 bài (\texttt{flutter test}), đều qua, gồm cả bài kiểm tra sửa và xóa một việc đã lưu: 5 bài cho bộ lập lịch nhắc việc, 11 bài cho lưu cục bộ, hàng đợi ngoại tuyến và lý do xếp hạng, 6 bài về khả năng tiếp cận (vùng chạm 48dp, nhãn đọc màn hình, độ tương phản, chữ phóng 200\%), và 1 bài kiểm thử giao diện cho luồng ghi, sửa, lưu và hoàn thành việc. \todo{độ bao phủ mã nếu đo}
+Backend có 37 bài kiểm thử (\texttt{npm test} dùng bộ chạy \texttt{node:test} của Node.js sau bước \texttt{nest build}), đều qua tại thời điểm viết (21/12/2026), chia thành năm tệp theo từng khía cạnh của hệ thống:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Hồi quy HTTP toàn luồng và cách ly phiên (\texttt{api.test.cjs} -- 6 bài):} khởi chạy ứng dụng NestJS thật với cùng hàm \texttt{configureApp} như môi trường sản phẩm; kiểm tra điểm \texttt{/healthz}, luồng tạo capture $\rightarrow$ tách việc $\rightarrow$ xác nhận kèm chỉnh sửa $\rightarrow$ xếp hạng $\rightarrow$ hoàn thành, từ chối dữ liệu rỗng hoặc thời hạn thiếu múi giờ (\texttt{400}), chặn truy cập thiếu/sai khóa (\texttt{401}), ngừng phục vụ đường dẫn cũ không có \texttt{/v2} (\texttt{404}) và đảm bảo hai khóa bản cài độc lập không thể xem, sửa, sắp xếp hay xóa dữ liệu của nhau.
+\item \textbf{Vòng đời tách việc và tương tranh (\texttt{captures.test.cjs} -- 10 bài):} kiểm tra chặn gọi \texttt{parse} hoặc \texttt{DELETE} chồng lấn khi đang xử lý (\texttt{409}), giả lập phản hồi và lỗi quá hạn \texttt{504} của Gemini để xác minh bản ghi tự mở khóa về \texttt{draft}, áp dụng đúng phần người dùng sửa ở màn xác nhận và đảm bảo tính nguyên tử (nếu một bản sửa sai thì không có việc nào bị tạo dở dang).
+\item \textbf{Bộ phân tích tiếng Việt và múi giờ (\texttt{parser.test.cjs} -- 10 bài):} chạy tiến trình con ở ba múi giờ hệ thống khác nhau (\texttt{UTC}, \texttt{Asia/Ho\_Chi\_Minh}, \texttt{America/New\_York}) để chứng minh ``9 giờ sáng'' luôn cho cùng một thời điểm UTC; kiểm tra mốc qua nửa đêm Việt Nam, chữ không dấu, chuỗi phân rã \texttt{NFD}, danh sách mua sắm, ngày không tồn tại (\texttt{31/11}), viết tắt \texttt{T2}--\texttt{T7} và cụm ``trước tuần sau''.
+\item \textbf{Quản lý việc và xếp hạng (\texttt{tasks.test.cjs} -- 6 bài):} kiểm tra chuẩn hóa độ lệch múi giờ ISO~8601, tự động xóa \texttt{hasTime} khi xóa hạn, loại việc \texttt{done} khỏi danh sách xếp hạng, quyền ghi đè của thứ tự thủ công (\texttt{manualOrder}) và độ khớp của chuỗi giải thích \texttt{reason}.
+\item \textbf{Lưu trữ bền vững (\texttt{persistence.test.cjs} -- 5 bài):} dùng thư mục tạm \texttt{DATA\_DIR} để mô phỏng khởi động lại máy chủ sau các thao tác tạo, hoàn thành, xóa, tạo hàng loạt và sắp xếp lại; xác minh tệp \texttt{tasks-v2.json} bị hỏng cú pháp không làm sập máy chủ, chế độ không có \texttt{DATA\_DIR} chỉ dùng RAM, không tự nhập tệp \texttt{tasks.json} cũ và không lưu lộ khóa Bearer gốc xuống đĩa.
+\end{itemize}
+
+Ứng dụng di động có 25 bài (\texttt{flutter test}), đều qua, gồm cả bài kiểm tra sửa và xóa một việc đã lưu: 5 bài cho bộ lập lịch nhắc việc, 11 bài cho lưu cục bộ, hàng đợi ngoại tuyến và lý do xếp hạng, 6 bài về khả năng tiếp cận (vùng chạm 48dp, nhãn đọc màn hình, độ tương phản, chữ phóng 200\%), và 1 bài kiểm thử giao diện cho luồng ghi, sửa, lưu và hoàn thành việc. \todo{độ bao phủ mã nếu đo}
 
 \paragraph{Kiểm tra trên Android 13.} Ngày 18/12/2026 nhóm chạy bản debug trên máy ảo Pixel 6 chạy Android 13 (API 33, image Google APIs). Kết quả: ứng dụng khởi động và hiển thị đúng; Android 13 hiện hộp xin quyền thông báo (\texttt{POST\_NOTIFICATIONS}) khi người dùng vào màn hình việc, và sau khi cấp quyền thì hệ thống ghi nhận quyền đã cấp; với việc có hạn, hệ thống đã đặt báo thức nhắc việc cho ứng dụng; bộ widget Top 3 được đăng ký với hệ thống. Ngày 20/12/2026 nhóm kiểm tra tiếp trên cùng cấu hình máy ảo: thêm được widget Top 3 lên màn hình chính, widget hiện ba việc; bấm hoàn thành ngay trên widget thì backend ghi nhận việc đã xong và widget đưa việc kế tiếp lên; thông báo ``Sắp đến hạn'' hiện ra trước hạn một giờ (Hình~\ref{fig:a13-widget}). Đây là máy ảo, chưa phải máy thật. \todo{kiểm tra thêm widget và thông báo trên máy thật}
 

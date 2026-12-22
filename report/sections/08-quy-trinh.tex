@@ -10,8 +10,10 @@ Quy ước làm việc đang dùng:
 \item Commit viết theo dạng \texttt{feat}, \texttt{fix}, \texttt{docs} kèm phạm vi, ví dụ \texttt{fix(mobile): \ldots}.
 \item Mã được tích hợp vào nhánh \texttt{main}. Repo có quy tắc yêu cầu pull request và một lượt review, nhưng quản trị viên được phép bỏ qua, nên một số thay đổi nhỏ được đẩy thẳng lên \texttt{main}. Các thay đổi được cả nhóm xem lại một lượt trước khi gộp vào \texttt{main} và nộp.
 \item Từ Bài tập lớn 3, repo \texttt{3next} có GitHub Actions chạy kiểm thử backend, \texttt{flutter analyze} và \texttt{flutter test} cho mỗi pull request. Repo \texttt{3next-server} tự build, kiểm thử và triển khai lên Azure mỗi khi có thay đổi trên \texttt{main}.
-\item Backend được viết ở repo \texttt{3next} rồi chép sang \texttt{3next-server} để triển khai; hai nơi phải giữ giống nhau.
+\item Mã backend được phát triển và kiểm thử ở repo \texttt{3next}, sau đó được đồng bộ sang repo \texttt{3next-server}, nơi có quy trình triển khai tự động lên Azure.
 \end{itemize}
+
+Về cách làm việc, nhóm trao đổi hằng ngày qua Zalo, họp trực tuyến trên Google Meet hai tuần một lần, và gặp nhau trên lớp.
 
 \section{Đóng góp của từng thành viên}
 Bảng~\ref{tab:dong-gop} tóm tắt đóng góp của từng thành viên, dựa trên commit, pull request và issue:
@@ -38,11 +40,7 @@ Phạm Tấn Thành & Thiết kế giao diện và prototype trên Figma. Busine
 Một số khó khăn có thể thấy trong lịch sử dự án:
 \begin{itemize}
 \item \textbf{Hai bản backend song song.} Có một bản dùng PostgreSQL và đăng nhập (nhánh \texttt{feature/backend-database}) và một bản lưu bằng tệp JSON của Chính. Nhóm chọn bản của Chính để triển khai vì ứng dụng chưa gửi mã xác thực, nên bản đầu chưa có đăng nhập.
-\item \textbf{Dữ liệu mất khi server khởi động lại.} Bản backend ban đầu chỉ giữ dữ liệu trong RAM. Nay đã ghi ra tệp JSON, nhưng việc dữ liệu còn sau khi khởi động lại trên Azure chưa được kiểm chứng.
-\item \textbf{Hai nơi chứa backend.} Mã backend nằm ở \texttt{3next} và \texttt{3next-server}, phải chép tay giữa hai nơi, và chỉ khi chép sang \texttt{3next-server} thì Azure mới cập nhật.
+\item \textbf{Dữ liệu mất khi server khởi động lại.} Bản backend ban đầu chỉ giữ dữ liệu trong RAM. Nay đã ghi ra tệp JSON, và Chính đã kiểm chứng trên Azure rằng dữ liệu còn sau khi khởi động lại.
 \item \textbf{Lỗi chỉ xuất hiện ở bản release.} Bản \texttt{v1.0.3-rc.1} cài được nhưng đóng ngay khi mở vì công cụ rút gọn mã R8 loại bỏ một hàm khởi tạo mà thư viện Room cần. Bản debug không gặp lỗi này nên các lần thử trên máy ảo không phát hiện (chương~6).
 \item \textbf{Dữ liệu dùng chung giữa các người thử.} Khi nhiều người cùng dùng bản RC2, họ thấy việc của nhau. Việc sửa phải đổi cách xác định người dùng ở cả ứng dụng và máy chủ, làm đường dẫn API đổi sang \texttt{/v2} và buộc người dùng cài lại ứng dụng (chương~7).
-\item \textbf{Nhánh iOS.} Nhánh iOS của một thành viên được viết trong khi nhóm chọn chỉ làm Android, nên không đưa vào bản nộp và pull request tương ứng được đóng.
-\item \textbf{Thời gian.} Nhiều việc dồn vào những ngày cuối, gồm thử với người dùng, sửa theo phản hồi và hoàn thiện báo cáo, nên nhóm phải ưu tiên sửa lỗi nghiêm trọng trước các cải tiến nhỏ.
 \end{itemize}
-\todo{nhóm bổ sung: cách họp nhóm (tần suất, kênh liên lạc, cách chia việc) và các khó khăn khi làm việc nhóm}

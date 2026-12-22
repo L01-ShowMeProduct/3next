@@ -3,7 +3,41 @@
 % Mục 2.5 của đề. Người phụ trách: Chính, Quân (độ chính xác parser).
 
 \section{Chiến lược kiểm thử}
-\todo{Chính: kiểm thử tự động (đơn vị, tích hợp), kiểm thử thủ công, luồng chính, dữ liệu không hợp lệ, lỗi mạng. Ghi kịch bản, kết quả mong đợi, kết quả thực tế}
+Nhóm kiểm thử theo hai lớp. Kiểm thử tự động (mục sau) kiểm tra logic của backend và ứng dụng ở mỗi lần thay đổi mã. Kiểm thử thủ công đi qua luồng chính, dữ liệu không hợp lệ và lỗi mạng trên bản release thật. Bảng~\ref{tab:kichban} ghi kết quả chạy ngày 22/12/2026 với APK \texttt{v1.0.3-rc.3}, máy ảo Pixel 6 chạy Android 13 (API 33) và máy chủ Azure. Dữ liệu thử được xóa sau khi chạy.
+
+\begin{longtable}{|c|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{4.4cm}|}
+\caption{Kịch bản kiểm thử thủ công}\label{tab:kichban}\\
+\hline
+\textbf{\#} & \textbf{Kịch bản} & \textbf{Kết quả mong đợi} & \textbf{Kết quả thực tế}\\
+\hline
+\endfirsthead
+\hline
+\textbf{\#} & \textbf{Kịch bản} & \textbf{Kết quả mong đợi} & \textbf{Kết quả thực tế}\\
+\hline
+\endhead
+1 & Nhập đoạn ví dụ có bốn việc rồi bấm Tách công việc & Hiện bốn bản nháp kèm hạn và ưu tiên để xem lại & Hiện bốn bản nháp đúng hạn và ưu tiên\\
+\hline
+2 & Lưu các bản nháp & Việc được lưu; Top 3 xếp theo hạn và ưu tiên, kèm lý do & Lưu được bốn việc; Top 3 hiện đúng thứ tự và lý do\\
+\hline
+3 & Đánh dấu hoàn thành một việc & Việc chuyển sang tab Đã xong, có nút Hoàn tác & Đúng như mong đợi\\
+\hline
+4 & Sửa tên một việc đã lưu, đóng hẳn rồi mở lại ứng dụng & Tên mới được giữ & Tên mới được giữ\\
+\hline
+5 & Chọn Xóa ở một việc & Hỏi xác nhận; sau khi xác nhận việc bị xóa & Hiện hộp xác nhận; việc bị xóa\\
+\hline
+6 & Để trống ô nhập & Nút Tách công việc bị khóa & Nút bị khóa\\
+\hline
+7 & Nhập chuỗi không có việc nào (``...'') & Báo không tìm thấy việc, không tạo việc & Hiện ``Chưa tìm thấy công việc. Bạn thử viết rõ việc cần làm nhé.''\\
+\hline
+8 & Tắt mạng rồi mở danh sách việc & Hiện bản lưu gần nhất, báo rõ thời điểm lưu & Hiện bản lưu kèm giờ và ngày lưu\\
+\hline
+9 & Tắt mạng rồi đánh dấu hoàn thành; sau đó bật mạng & Áp ngay trên máy, gửi lại khi có mạng & Đúng; sau khi có mạng việc vẫn ở tab Đã xong\\
+\hline
+10 & Tắt mạng rồi bấm Tách công việc & Giữ nguyên ghi chú để dùng lại & Ghi chú vào thẻ đang chờ, có nút Dùng lại\\
+\hline
+\end{longtable}
+
+Cả mười kịch bản cho kết quả như mong đợi. Đợt này chạy trên máy ảo, chưa phải điện thoại thật, và không bao gồm nhập bằng giọng nói. Khi chạy, nhóm ghi nhận một điểm chưa hoàn thiện: hộp chọn giờ còn hiện nhãn tiếng Anh (\textit{Hour}, \textit{Minute}, \textit{Cancel}).
 
 \section{Kiểm thử độ chính xác của parser}
 Nhóm đo parser \texttt{local} bằng bộ 30 câu tiếng Việt (36 việc) trong \texttt{backend/test/accuracy}. Kết quả mong đợi do người viết tay, thời điểm tham chiếu cố định.

@@ -47,5 +47,20 @@ Các cải tiến còn lại là thay đổi giao diện và parser, được gh
 
 \paragraph{Xác minh cải tiến.} Ngày 22/12/2026 nhóm kiểm tra lại cải tiến cách ly dữ liệu trên máy chủ Azure đang chạy, bằng hai khóa sinh ngẫu nhiên và dữ liệu thử được xóa ngay sau đó. Kết quả: yêu cầu không có khóa bị từ chối với mã 401; đường dẫn cũ \texttt{/tasks} trả 404; khóa thứ nhất tạo được một việc và thấy việc đó; khóa thứ hai thấy danh sách rỗng và xóa việc của khóa thứ nhất thì nhận 404; khóa thứ nhất xóa được việc của mình. So với RC2, nơi mọi bản cài thấy chung một danh sách, vấn đề nghiêm trọng nhất đã được xử lý và kiểm chứng trên môi trường thật.
 
+Hình~\ref{fig:rc3} minh họa các thay đổi giao diện của bản RC3. Ảnh do nhóm chụp ngày 22/12/2026 trên máy ảo Android 13 bằng APK \texttt{v1.0.3-rc.3}, với dữ liệu mẫu.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.3\textwidth]{figures/rc3-top3.png}\hfill
+\includegraphics[width=0.3\textwidth]{figures/rc3-done.png}\hfill
+\includegraphics[width=0.3\textwidth]{figures/rc3-edit.png}
+
+\medskip
+\includegraphics[width=0.3\textwidth]{figures/rc3-delete.png}\hspace{0.05\textwidth}
+\includegraphics[width=0.3\textwidth]{figures/rc3-time.png}
+\caption{Bản RC3: tab Top 3, tab Đã xong, màn chỉnh sửa việc, hộp xác nhận xóa và hộp chọn giờ}
+\label{fig:rc3}
+\end{figure}
+
 \section{Vấn đề còn tồn tại và hướng phát triển}
 Một người thử mong muốn đăng nhập bằng Google rồi để ứng dụng tự đặt lịch trên Google Calendar của tài khoản đó. Nhóm chưa làm vì tính năng cần đăng ký OAuth với Google và tài khoản người dùng, vượt quá thời hạn của bài tập. Hướng phát triển gồm ba bước: thêm đăng nhập để dữ liệu theo người dùng thay vì theo bản cài, thêm nút ``Thêm vào Google Calendar'' mở sẵn sự kiện trên máy mà không cần đăng nhập, rồi đồng bộ lịch hai chiều. Hai hạn chế khác đã biết là chưa kiểm tra giọng nói và thông báo trên điện thoại thật, và độ chính xác của parser mới đo trên bộ câu mẫu của nhóm. Các vấn đề này đã được ghi vào hệ thống theo dõi issue của dự án, kèm đề xuất và bước tiếp theo: tài khoản đăng nhập (\#56), tích hợp Google Calendar (\#57), kiểm tra trên nhiều điện thoại thật (\#58), cải thiện parser bằng câu thật (\#59) và tự động gửi lại ghi chú khi có mạng (\#60).

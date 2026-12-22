@@ -3,7 +3,7 @@
 % Mục 2.4 của đề. Người phụ trách: Chính; mỗi người tự điền dòng của mình.
 
 \section{Cách tổ chức dự án}
-Nhóm dùng GitHub Organization \texttt{L01-ShowMeProduct} với hai repo: \texttt{3next} (mã ứng dụng, backend dùng thử, báo cáo, landing page) và \texttt{3next-server} (backend triển khai lên Azure, repo riêng tư). Wiki của repo \texttt{3next} chứa tài liệu của Bài tập lớn 1 và 2. Công việc Bài tập lớn 3 được theo dõi trên GitHub Project ``3Next Development'' với milestone ``A3 -- Release \& Evaluation'', gồm 17 issue (A3-01 đến A3-17), mỗi issue có một người nhận.
+Nhóm dùng GitHub Organization \texttt{L01-ShowMeProduct} với hai repo: \texttt{3next} (mã ứng dụng, backend dùng thử, báo cáo, landing page) và \texttt{3next-server} (backend triển khai lên Azure, công khai để giảng viên xem được). Wiki của repo \texttt{3next} chứa tài liệu của Bài tập lớn 1 và 2. Công việc Bài tập lớn 3 được theo dõi trên GitHub Project ``3Next Development'' với milestone ``A3 -- Release \& Evaluation'', gồm 17 issue (A3-01 đến A3-17), mỗi issue có một người nhận.
 
 Quy ước làm việc đang dùng:
 \begin{itemize}
@@ -12,7 +12,6 @@ Quy ước làm việc đang dùng:
 \item Từ Bài tập lớn 3, repo \texttt{3next} có GitHub Actions chạy kiểm thử backend, \texttt{flutter analyze} và \texttt{flutter test} cho mỗi pull request. Repo \texttt{3next-server} tự build, kiểm thử và triển khai lên Azure mỗi khi có thay đổi trên \texttt{main}.
 \item Backend được viết ở repo \texttt{3next} rồi chép sang \texttt{3next-server} để triển khai; hai nơi phải giữ giống nhau.
 \end{itemize}
-\todo{cách họp nhóm: tần suất, kênh liên lạc, cách chia việc}
 
 \section{Đóng góp của từng thành viên}
 Bảng~\ref{tab:dong-gop} tóm tắt đóng góp của từng thành viên, dựa trên commit, pull request và issue:
@@ -22,24 +21,28 @@ Bảng~\ref{tab:dong-gop} tóm tắt đóng góp của từng thành viên, dự
 \textbf{Thành viên} & \textbf{Đóng góp thực tế (dựa trên commit, pull request, issue)}\\
 \hline
 \endhead
-Ngô Quý Chính & Trưởng nhóm. Viết bản backend REST API đầu tiên (Tasks, Captures) và landing page. Làm bản Flutter Android đầu tiên kết nối backend, cấu hình Gemini và triển khai backend lên Azure. Phát hành bản thử \texttt{v1.0.2-rc.1} (APK ký release). Phụ trách tìm người thử, landing, poster và ghép báo cáo trong Bài tập lớn 3. \todo{Chính kiểm tra và bổ sung}\\
+Ngô Quý Chính & Trưởng nhóm. Viết bản backend REST API đầu tiên (Tasks, Captures) và landing page. Làm bản Flutter Android đầu tiên kết nối backend, cấu hình Gemini và triển khai backend lên Azure. Trong Bài tập lớn 3: phát hành ba bản thử \texttt{v1.0.2-rc.1}, \texttt{v1.0.3-rc.2} và \texttt{v1.0.3-rc.3} (APK ký release), sửa lỗi khởi động của bản release (pull request \#52), chuyển API sang \texttt{/v2} với khóa riêng cho từng bản cài, thêm sửa và xóa việc đã lưu, cải thiện bộ tách việc và widget (pull request \#54), triển khai server lên Azure, tìm người dùng thử, cập nhật landing page và ghép báo cáo.\\
 \hline
-Phạm Nguyễn Đăng Khoa & Sửa lỗi nhắc việc không kêu, củng cố widget Top 3 và sửa lỗi xác nhận không áp dụng phần người dùng đã sửa ở backend (pull request \#49). Làm thử bản iOS với thông báo và widget, chưa đưa vào bản nộp. Phụ trách giao diện, tiếp cận, giọng nói và kiểm tra trên Android 13 trong Bài tập lớn 3. \todo{Khoa kiểm tra và bổ sung}\\
+Phạm Nguyễn Đăng Khoa & Sửa lỗi nhắc việc không kêu, củng cố widget Top 3 và sửa lỗi xác nhận không áp dụng phần người dùng đã sửa ở backend (pull request \#49). Làm thử bản iOS với thông báo và widget, chưa đưa vào bản nộp. Trong Bài tập lớn 3: phụ trách giao diện, tiếp cận, giọng nói, kiểm tra trên Android 13 với ảnh minh chứng cho widget, thông báo và mất mạng, đồng thời viết phần cấu trúc ứng dụng và lý do khác biệt so với Figma ở chương 3 và 4 (pull request \#53).\\
 \hline
-Bùi Trung Quân & Dựng khung ứng dụng Flutter với luồng ghi việc đến Top 3. Viết backend NestJS ban đầu cùng bộ phân tích câu tiếng Việt, widget Android bản thử và các trang wiki. Trong Bài tập lớn 3: lưu cục bộ và hàng đợi khi mất mạng, tích hợp Sentry, lý do xếp hạng cho Top 3, lưu bền dữ liệu backend, kiểm thử tiếp cận, CI, và các chương 2, 4, 6 của báo cáo. \todo{Quân kiểm tra và bổ sung}\\
+Bùi Trung Quân & Dựng khung ứng dụng Flutter với luồng ghi việc đến Top 3. Viết backend NestJS ban đầu cùng bộ phân tích câu tiếng Việt, widget Android bản thử và các trang wiki. Trong Bài tập lớn 3: lưu cục bộ và hàng đợi khi mất mạng, tích hợp Sentry, lý do xếp hạng cho Top 3, lưu bền dữ liệu backend, kiểm thử tiếp cận, CI, cập nhật landing page, poster A0, và phần lớn các chương 1, 2, 3, 6, 7, 10 của báo cáo.\\
 \hline
-Phạm Tấn Thành & Thiết kế giao diện và prototype trên Figma. Business Canvas, Impact--Effort và chỉnh sửa giao diện landing page ở các giai đoạn trước. Phụ trách backend trong Bài tập lớn 3: rà soát cơ chế lưu bền, cấu hình triển khai ổn định. Hoàn thiện báo cáo: giải pháp công nghệ, thiết kế hệ thống, API, cấu trúc lưu trữ và hiện thực backend.\\
+Phạm Tấn Thành & Thiết kế giao diện và prototype trên Figma. Business Canvas, Impact--Effort và chỉnh sửa giao diện landing page ở các giai đoạn trước. Phụ trách backend trong Bài tập lớn 3: rà soát cơ chế lưu bền, cấu hình triển khai ổn định. Hoàn thiện báo cáo: giải pháp công nghệ, thiết kế hệ thống, API, cấu trúc lưu trữ, hiện thực backend và bộ sơ đồ UML (pull request \#55).\\
 \hline
 \end{longtable}
 \captionof{table}{Đóng góp của từng thành viên}
 \label{tab:dong-gop}
+\todo{mỗi thành viên đọc dòng của mình, sửa hoặc bổ sung cho đúng với công việc thực tế}
 
 \section{Khó khăn gặp phải}
 Một số khó khăn có thể thấy trong lịch sử dự án:
 \begin{itemize}
-\item \textbf{Hai bản backend song song.} Có một bản dùng PostgreSQL và đăng nhập (nhánh \texttt{feature/backend-database}) và một bản dùng bộ nhớ của Chính. Nhóm chọn bản của Chính để triển khai, nên ứng dụng chưa có đăng nhập.
-\item \textbf{Dữ liệu mất khi server khởi động lại.} Bản backend ban đầu chỉ giữ dữ liệu trong RAM. Nay đã ghi ra tệp JSON, nhưng chưa kiểm chứng trên Azure.
-\item \textbf{Hai nơi chứa backend.} Mã backend nằm ở \texttt{3next} và ở \texttt{3next-server}, phải chép tay giữa hai nơi.
-\item \textbf{Nhánh iOS.} Nhánh iOS của một thành viên được viết trong khi nhóm chọn chỉ làm Android, nên không đưa vào bản nộp.
+\item \textbf{Hai bản backend song song.} Có một bản dùng PostgreSQL và đăng nhập (nhánh \texttt{feature/backend-database}) và một bản lưu bằng tệp JSON của Chính. Nhóm chọn bản của Chính để triển khai vì ứng dụng chưa gửi mã xác thực, nên bản đầu chưa có đăng nhập.
+\item \textbf{Dữ liệu mất khi server khởi động lại.} Bản backend ban đầu chỉ giữ dữ liệu trong RAM. Nay đã ghi ra tệp JSON, nhưng việc dữ liệu còn sau khi khởi động lại trên Azure chưa được kiểm chứng.
+\item \textbf{Hai nơi chứa backend.} Mã backend nằm ở \texttt{3next} và \texttt{3next-server}, phải chép tay giữa hai nơi, và chỉ khi chép sang \texttt{3next-server} thì Azure mới cập nhật.
+\item \textbf{Lỗi chỉ xuất hiện ở bản release.} Bản \texttt{v1.0.3-rc.1} cài được nhưng đóng ngay khi mở vì công cụ rút gọn mã R8 loại bỏ một hàm khởi tạo mà thư viện Room cần. Bản debug không gặp lỗi này nên các lần thử trên máy ảo không phát hiện (chương~6).
+\item \textbf{Dữ liệu dùng chung giữa các người thử.} Khi nhiều người cùng dùng bản RC2, họ thấy việc của nhau. Việc sửa phải đổi cách xác định người dùng ở cả ứng dụng và máy chủ, làm đường dẫn API đổi sang \texttt{/v2} và buộc người dùng cài lại ứng dụng (chương~7).
+\item \textbf{Nhánh iOS.} Nhánh iOS của một thành viên được viết trong khi nhóm chọn chỉ làm Android, nên không đưa vào bản nộp và pull request tương ứng được đóng.
+\item \textbf{Thời gian.} Nhiều việc dồn vào những ngày cuối, gồm thử với người dùng, sửa theo phản hồi và hoàn thiện báo cáo, nên nhóm phải ưu tiên sửa lỗi nghiêm trọng trước các cải tiến nhỏ.
 \end{itemize}
-\todo{nhóm bổ sung: thay đổi nhân sự, đổi công nghệ giữa chừng (ví dụ từ Expo sang Flutter), khó khăn khi làm việc nhóm}
+\todo{nhóm bổ sung: cách họp nhóm (tần suất, kênh liên lạc, cách chia việc) và các khó khăn khi làm việc nhóm}

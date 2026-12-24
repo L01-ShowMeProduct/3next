@@ -471,49 +471,67 @@ class _TasksScreenState extends State<TasksScreen> {
           borderRadius: BorderRadius.circular(18),
           child: Container(
             constraints: const BoxConstraints(minHeight: 48),
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  width: 2,
-                  color: selected ? active : Colors.transparent,
-                ),
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: Stack(
+              alignment: Alignment.center,
               children: [
-                Flexible(
-                  child: Text(
-                    item.label,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 13,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 5),
-                Container(
-                  constraints: const BoxConstraints(minWidth: 20),
+                Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 2,
+                    vertical: 9,
+                    horizontal: 3,
                   ),
-                  decoration: BoxDecoration(
-                    color: selected ? active : NextColors.soft,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    '$count',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: selected ? Colors.white : NextColors.muted,
-                    ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          item.label,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: color,
+                            fontSize: 13,
+                            fontWeight: selected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Container(
+                        constraints: const BoxConstraints(minWidth: 20),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: selected ? active : NextColors.soft,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          '$count',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: selected ? Colors.white : NextColors.muted,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+                if (selected)
+                  Positioned(
+                    bottom: 4,
+                    child: Container(
+                      key: const ValueKey('task-tab-indicator'),
+                      width: 40,
+                      height: 3,
+                      decoration: BoxDecoration(
+                        color: active,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

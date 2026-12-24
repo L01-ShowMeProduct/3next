@@ -61,6 +61,37 @@ class _TestApi extends CaptureApi {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  testWidgets('All task indicators stay centered inside the rounded bar', (
+    tester,
+  ) async {
+    await tester.pumpWidget(ThreeNextApp(api: _TestApi()));
+    await tester.tap(find.text('VIỆC CỦA TÔI'));
+    await tester.pumpAndSettle();
+    for (final width in [320.0, 390.0, 600.0]) {
+      await tester.binding.setSurfaceSize(Size(width, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpAndSettle();
+      for (final label in ['Top 3', 'Chưa xong', 'Đã xong']) {
+        final tab = find
+            .ancestor(
+              of: find.text(label).first,
+              matching: find.byType(InkWell),
+            )
+            .first;
+        await tester.tap(tab);
+        await tester.pumpAndSettle();
+        final marker = find.byKey(const ValueKey('task-tab-indicator'));
+        expect(find.descendant(of: tab, matching: marker), findsOneWidget);
+        final bounds = tester.getRect(tab);
+        final line = tester.getRect(marker);
+        expect(line.center.dx, closeTo(bounds.center.dx, 0.1));
+        expect(bounds.bottom - line.bottom, 4);
+        expect(line.width, closeTo(40, 0.01));
+        expect(tester.takeException(), isNull);
+      }
+    }
+  });
+
   testWidgets('Review an edited draft, save, and complete from Top 3', (
     tester,
   ) async {

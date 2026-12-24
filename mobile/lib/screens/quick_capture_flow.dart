@@ -65,7 +65,10 @@ class _QuickCaptureFlowState extends State<QuickCaptureFlow> {
     _field.unfocus();
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => TasksScreen(api: widget.api, reminders: reminders),
+        // Keep task actions on this route: Undo must not outlive TasksScreen.
+        builder: (_) => ScaffoldMessenger(
+          child: TasksScreen(api: widget.api, reminders: reminders),
+        ),
       ),
     );
   }

@@ -219,7 +219,7 @@ class _TasksScreenState extends State<TasksScreen> {
     bool value, {
     bool showUndo = true,
   }) async {
-    if (_busy) return;
+    if (!mounted || _busy) return;
     setState(() {
       _busy = true;
       _error = null;

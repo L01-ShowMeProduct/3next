@@ -26,8 +26,8 @@ Khai báo việc dùng AI trong dự án 3Next (CO3043, lớp L01). Nội dung k
 | Kiến trúc hệ thống và lựa chọn công nghệ | ChatGPT, Claude; L1 | Góp ý phương án và giải thích ưu, nhược điểm | Nhóm tự phân tích, đánh giá và quyết định | Thành |
 | Thiết kế Figma và prototype | Claude; L1 | Rà soát số liệu trong file Figma (component, độ tương phản, vùng bấm) và nhận xét | Tự thiết kế giao diện, design system, prototype; tự chỉnh sửa | Thành |
 | Kiểm thử tự động và thủ công, kiểm tra trên Android 13 | Claude, ChatGPT; L1 (kiểm thử tự động), L0 (thử thủ công) | Góp ý trường hợp kiểm thử, hỗ trợ sửa kiểm thử lỗi | Viết và chạy kiểm thử; tự thực hiện kịch bản thủ công trên Android 13 | Quân, Khoa |
-| Làm việc với người thử và phân tích phản hồi | Claude; L1 (phân tích và soạn kết quả); L0 (thu thập phản hồi) | Tổng hợp bảng vấn đề từ phản hồi, tính điểm trung bình và phân bố từ tệp trả lời, soạn chương đánh giá | Tự tìm người thử, gửi bảng hỏi, thu và loại phiếu không hợp lệ, đối chiếu số liệu với tệp trả lời gốc, quyết định các cải tiến | Quân, Chính |
-| Soạn báo cáo | Claude, Gemini; L1 | Soạn bản nháp các chương, biên dịch và kiểm tra tham chiếu, liên kết, số liệu | Cung cấp số liệu và quyết định nội dung, chỉnh sửa, đối chiếu với sản phẩm và mã nguồn | Quân, Chính, Khoa, Thành |
+| Làm việc với người thử và phân tích phản hồi | Claude, ChatGPT; L2 (phân tích và soạn kết quả); L0 (thu thập phản hồi) | Tổng hợp bảng vấn đề từ phản hồi, tính điểm trung bình và phân bố từ tệp trả lời, soạn chương đánh giá | Tự tìm người thử, gửi bảng hỏi, thu và loại phiếu không hợp lệ, đối chiếu số liệu với tệp trả lời gốc, quyết định các cải tiến | Quân, Chính |
+| Soạn báo cáo | Claude, Gemini, ChatGPT; L2 | Soạn bản nháp các chương, biên dịch và kiểm tra tham chiếu, liên kết, số liệu | Cung cấp số liệu và quyết định nội dung, chỉnh sửa, đối chiếu với sản phẩm và mã nguồn | Quân, Chính, Khoa, Thành |
 | Landing page | Gemini; L2 | Soạn nội dung phần tải về, hướng dẫn cài đặt, ảnh chụp và nút góp ý; viết mã HTML và CSS cho phần này | Dựng trang gốc, chỉnh sửa, rà soát nội dung, liên kết và cập nhật bản phát hành | Chính, Quân |
 | Poster A0 | Gemini; L2 | Thiết kế bố cục, chọn phông và màu, viết mã LaTeX và biên dịch ra PDF khổ A0 | Yêu cầu và duyệt thiết kế, chọn nội dung và ảnh, kiểm tra thông tin, mã QR và liên kết | Quân |
 
@@ -62,3 +62,7 @@ Phần có AI hỗ trợ được kiểm tra bằng kiểm thử tự động c�
 ## Giai đoạn trước (Bài tập lớn 1 và 2)
 
 Xem trang [AI Usage](https://github.com/L01-ShowMeProduct/3next/wiki/AI-Usage) trên wiki.
+
+### Bổ sung 25/12/2026 – Hoàn tác sau khi rời danh sách (#66)
+
+Chính phụ trách. ChatGPT (Codex), L3 cho bản vá 5604553, đã tái hiện lỗi, sửa quick_capture_flow.dart và tasks_screen.dart, thêm kiểm thử trong mobile/test/widget_test.dart và cập nhật báo cáo. Trước sửa, Flutter báo setState sau dispose. Sau sửa, 27 bài Flutter đạt. Cần đối chiếu sự kiện gốc và theo dõi bản phát hành mới trên Sentry. RC4 chưa có bản vá.

@@ -1,5 +1,7 @@
 # 3Next Android Widget
 
+> **Bản thử nghiệm cũ, không còn dùng.** App này gọi API chưa có `/v2` và không gửi khóa phiên, nên không chạy được với backend hiện tại. Widget đang dùng nằm trong `mobile/android/`. Nội dung bên dưới giữ lại để tham khảo.
+
 Widget màn hình chính hiển thị **3 việc nên làm tiếp theo**, lấy từ Team API (`GET /tasks?status=open&ranked=true`) hoặc API 3Next cũ. Viết bằng Kotlin thuần, không phụ thuộc framework của app chính, nên dùng được cho cả bản React hay Flutter (xem phần Tích hợp).
 
 ## Widget làm được gì

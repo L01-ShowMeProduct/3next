@@ -166,7 +166,8 @@ class OfflineStore {
         completions.remove(id);
       } on ApiException catch (error) {
         final status = error.status ?? 500;
-        if (status >= 400 && status < 500) {
+        // 429 chỉ là gọi quá nhanh: giữ lại để gửi sau.
+        if (status >= 400 && status < 500 && status != 429) {
           completions.remove(id);
         }
       } catch (error) {

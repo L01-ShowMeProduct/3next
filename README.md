@@ -23,7 +23,7 @@
 - **Mobile** dùng Flutter và Dart. Luồng chính gồm ghi việc, xem và sửa bản nháp, xác nhận lưu và xem Top 3.
 - **Backend** dùng NestJS, TypeScript và Node.js, cung cấp REST API qua HTTPS trên Azure App Service Linux B1. Swagger ở đường dẫn `/api` và health check ở `/healthz`. Xem `backend/README.md`.
 - **Tách việc** dùng bộ quy tắc tiếng Việt của server. Backend hỗ trợ Gemini khi có `GEMINI_API_KEY` và `GEMINI_MODEL` trong môi trường chạy.
-- **Dữ liệu** của việc cần làm lưu ra tệp JSON trên server và còn sau khi khởi động lại. Mỗi bản cài Android có khóa riêng nên không thấy việc của nhau, nhưng chưa có tài khoản đăng nhập. Widget Android nằm riêng trong `android-widget/`.
+- **Dữ liệu** của việc cần làm lưu ra tệp JSON trên server và còn sau khi khởi động lại. Mỗi bản cài Android có khóa riêng nên không thấy việc của nhau, nhưng chưa có tài khoản đăng nhập. Widget Android đang dùng nằm trong `mobile/android/`; `android-widget/` là bản thử nghiệm cũ.
 
 ## 3. Cấu trúc thư mục
 
@@ -45,7 +45,9 @@ flutter pub get
 flutter run
 ```
 
-MVP hiện có: màn hình Capture (nhập text) → mock AI tách task/deadline → màn hình Top 3 (kéo thả đổi thứ tự + xác nhận). Voice input và kết nối AI thật/backend sẽ làm ở bước sau.
+Cần chạy backend trước (xem `backend/README.md`). Máy ảo Android mặc định gọi `http://10.0.2.2:3000`; đổi bằng `--dart-define=API_BASE_URL=...`.
+
+Hiện có: ghi việc bằng text hoặc giọng nói → server tách việc và hạn theo quy tắc tiếng Việt → xem, sửa và xác nhận → Top 3, kèm widget, nhắc việc và lưu tạm khi mất mạng.
 
 ## 5. Git workflow
 

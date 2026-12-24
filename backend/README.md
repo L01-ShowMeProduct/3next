@@ -36,6 +36,14 @@ Yêu cầu Node.js 22 trở lên. Swagger UI: http://localhost:3000/api. Health 
 
 ---
 
+## Giới hạn sử dụng
+
+- Mỗi địa chỉ IP gọi `/v2` tối đa 300 lần một phút (đổi bằng `RATE_LIMIT_PER_MINUTE`), vượt quá trả 429.
+- Mỗi bản cài lưu tối đa 2000 việc và 20 ghi chú đang tách.
+- Nếu `tasks-v2.json` bị hỏng, server đổi tên thành `tasks-v2.json.corrupt-<thời điểm>` rồi chạy với kho trống, để còn khôi phục được.
+
+---
+
 ## Deploy lên Render
 
 1. Dùng **New → Blueprint**, chọn repo và `render.yaml` ở gốc. Blueprint dùng Docker, root directory `backend`, health check `/healthz`.

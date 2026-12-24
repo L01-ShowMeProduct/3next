@@ -160,9 +160,25 @@ class CaptureApi {
   Future<Capture> getCapture(String id) async =>
       Capture.fromJson(await _request('GET', '/captures/$id'));
 
-  Future<Capture> parse(String id) async => Capture.fromJson(
-    await _request('POST', '/captures/$id/parse', {'engine': 'local'}),
+  /// Mặc định tách bằng bộ quy tắc. Build với --dart-define=PARSE_ENGINE=gemini để
+  /// thử Gemini trước (nội dung ghi chú sẽ được máy chủ gửi tới Google); lỗi thì
+  /// quay về bộ quy tắc.
+  static const _engine = String.fromEnvironment(
+    'PARSE_ENGINE',
+    defaultValue: 'local',
   );
+
+  Future<Capture> parse(String id) async {
+    Future<Capture> run(String engine) async => Capture.fromJson(
+      await _request('POST', '/captures/$id/parse', {'engine': engine}),
+    );
+    if (_engine != 'gemini') return run('local');
+    try {
+      return await run('gemini');
+    } on ApiException {
+      return run('local');
+    }
+  }
 
   Future<void> discard(String id) async {
     await _request('DELETE', '/captures/$id');

@@ -61,6 +61,62 @@ class _TestApi extends CaptureApi {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  testWidgets('Calendar filters tasks and updates after completion', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 780));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final api = _TestApi();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day, 18);
+    api.tasks.addAll([
+      Task.fromJson({
+        ..._TestApi.draft,
+        'due': today.toUtc().toIso8601String(),
+        'hasTime': true,
+      }),
+      Task.fromJson({..._TestApi.draft, 'id': 'other', 'title': 'Mua bút'}),
+      Task.fromJson({
+        ..._TestApi.draft,
+        'id': 'late',
+        'title': 'Việc cũ',
+        'due': '2020-01-01T16:59:00Z',
+      }),
+    ]);
+    await tester.pumpWidget(ThreeNextApp(api: api));
+    Future<void> tap(Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(find.text('VIỆC CỦA TÔI'));
+    await tap(find.byTooltip('Lịch'));
+    await tester.drag(find.byType(ListView), const Offset(0, -320));
+    await tester.pumpAndSettle();
+    expect(find.text('Gửi slide'), findsOneWidget);
+    expect(find.text('Mua bút'), findsNothing);
+    await tap(find.text('Chưa có hạn (1)'));
+    expect(find.text('Mua bút'), findsOneWidget);
+    await tap(find.textContaining('Quá hạn ('));
+    expect(find.text('Việc cũ'), findsOneWidget);
+    await tap(find.byTooltip('Hoàn thành Việc cũ'));
+    expect(find.text('Việc cũ'), findsNothing);
+    await tap(find.text('Hôm nay'));
+    await tester.drag(find.byType(ListView), const Offset(0, 400));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(PageView), const Offset(-220, 0));
+    await tester.pumpAndSettle();
+    final nextMonth = DateTime(now.year, now.month + 1);
+    expect(
+      find.text('Tháng ${nextMonth.month} / ${nextMonth.year}'),
+      findsOneWidget,
+    );
+    await tap(find.byTooltip('Danh sách'));
+    expect(find.text('Top 3'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('All task indicators stay centered inside the rounded bar', (
     tester,
   ) async {

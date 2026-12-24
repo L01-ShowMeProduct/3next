@@ -42,6 +42,7 @@ class NextScaffold extends StatelessWidget {
     required this.onCapture,
     required this.onTasks,
     required this.onReminders,
+    this.headerAction,
   });
 
   final Widget body;
@@ -49,6 +50,7 @@ class NextScaffold extends StatelessWidget {
   final VoidCallback? onCapture;
   final VoidCallback? onTasks;
   final VoidCallback? onReminders;
+  final Widget? headerAction;
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
@@ -100,6 +102,7 @@ class NextScaffold extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (headerAction != null) headerAction!,
                     IconButton(
                       tooltip: 'Nhắc việc',
                       onPressed: onReminders,
@@ -388,7 +391,7 @@ class PriorityPill extends StatelessWidget {
 }
 
 String deadlineLabel(BuildContext context, Task task) {
-  final due = task.due;
+  final due = task.displayDue;
   if (due == null) return 'Chưa có hạn';
   final now = DateTime.now();
   final day = DateTime(due.year, due.month, due.day);

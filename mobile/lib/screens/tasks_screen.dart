@@ -6,6 +6,7 @@ import '../services/reminder_service.dart';
 import '../services/widget_bridge.dart';
 import '../widgets/design.dart';
 import 'task_editor.dart';
+import 'task_calendar.dart';
 
 enum _TaskTab {
   next('Top 3'),
@@ -29,6 +30,8 @@ class _TasksScreenState extends State<TasksScreen> {
   List<Task> _all = [];
   List<Task> _ranked = [];
   _TaskTab _tab = _TaskTab.next;
+  bool _calendar = false;
+  DateTime _selected = DateUtils.dateOnly(DateTime.now());
   late bool _reminders = widget.reminders;
   bool _busy = true;
   bool _loaded = false;
@@ -300,7 +303,23 @@ class _TasksScreenState extends State<TasksScreen> {
     final next = _ranked.take(3).toList();
     final done = _all.where((task) => task.isDone).toList();
     final pendingCount = _all.length - done.length;
-    final rows = _reminders
+    final calendar = _calendar && !_reminders;
+    final now = DateTime.now();
+    final rows = calendar
+        ? (_all.where((task) {
+            if (_selected == overdueDay) {
+              return !task.isDone && (task.due?.isBefore(now) ?? false);
+            }
+            if (_selected == undatedDay) {
+              return task.due == null && !task.isDone;
+            }
+            return DateUtils.isSameDay(taskDay(task), _selected);
+          }).toList()..sort((a, b) {
+            if (a.isDone != b.isDone) return a.isDone ? 1 : -1;
+            if (a.hasTime != b.hasTime) return a.hasTime ? -1 : 1;
+            return a.due?.compareTo(b.due!) ?? 0;
+          }))
+        : _reminders
         ? _upcoming
         : switch (_tab) {
             _TaskTab.next => next,
@@ -335,13 +354,34 @@ class _TasksScreenState extends State<TasksScreen> {
           };
     return NextScaffold(
       showingTasks: true,
+      headerAction: _reminders
+          ? null
+          : IconButton(
+              tooltip: calendar ? 'Danh sách' : 'Lịch',
+              style: IconButton.styleFrom(
+                backgroundColor: NextColors.soft,
+                foregroundColor: NextColors.blue,
+                side: const BorderSide(color: NextColors.border),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                minimumSize: const Size.square(44),
+              ),
+              icon: Icon(
+                calendar ? Icons.list_rounded : Icons.calendar_month_outlined,
+              ),
+              onPressed: () => setState(() {
+                _calendar = !calendar;
+                _selected = DateUtils.dateOnly(DateTime.now());
+              }),
+            ),
       onCapture: () => Navigator.pop(context),
       onTasks: _reminders ? () => setState(() => _reminders = false) : null,
       onReminders: () => setState(() => _reminders = !_reminders),
       body: Column(
         children: [
           const SizedBox(height: 16),
-          if (!_reminders)
+          if (!_reminders && !calendar) ...[
             DecoratedBox(
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -355,6 +395,7 @@ class _TasksScreenState extends State<TasksScreen> {
                 ],
               ),
             ),
+          ],
           if (_busy) const LinearProgressIndicator(),
           Expanded(
             child: RefreshIndicator(
@@ -363,10 +404,27 @@ class _TasksScreenState extends State<TasksScreen> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: NextHeading(title, subtitle, large: false),
-                  ),
+                  if (calendar) ...[
+                    TaskCalendar(
+                      tasks: _all,
+                      selected: _selected,
+                      onSelect: (day) => setState(() => _selected = day),
+                    ),
+                    const SizedBox(height: 16),
+                    NextHeading(
+                      _selected == overdueDay
+                          ? 'Việc quá hạn'
+                          : _selected == undatedDay
+                          ? 'Việc chưa có hạn'
+                          : 'Ngày ${_selected.day}/${_selected.month}/${_selected.year}',
+                      '${rows.length} việc · Số trên lịch là việc chưa xong',
+                      large: false,
+                    ),
+                  ] else
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: NextHeading(title, subtitle, large: false),
+                    ),
                   const SizedBox(height: 12),
                   if (_error case final message?) ...[
                     NextError(message, retry: _refresh),
@@ -417,13 +475,15 @@ class _TasksScreenState extends State<TasksScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            empty,
+                            calendar ? 'Không có việc trong mục này.' : empty,
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
                               color: NextColors.navy,
                             ),
                           ),
-                          if (!_reminders && _tab != _TaskTab.done) ...[
+                          if (!calendar &&
+                              !_reminders &&
+                              _tab != _TaskTab.done) ...[
                             const SizedBox(height: 12),
                             NextButton(
                               'Ghi việc',
@@ -438,7 +498,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   for (final (index, task) in rows.indexed) ...[
                     _TaskRow(
                       task: task,
-                      rank: !_reminders && _tab == _TaskTab.next
+                      rank: !calendar && !_reminders && _tab == _TaskTab.next
                           ? index + 1
                           : null,
                       onEdit: _busy ? null : () => _edit(task),

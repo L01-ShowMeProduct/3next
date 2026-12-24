@@ -29,6 +29,8 @@ class Task {
   String title;
   DateTime? due;
   bool hasTime;
+  DateTime? get displayDue =>
+      hasTime ? due : due?.toUtc().add(const Duration(hours: 7));
   Priority priority;
   bool isDone;
   final String? warning;

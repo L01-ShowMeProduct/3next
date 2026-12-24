@@ -26,7 +26,7 @@ class _TaskEditor extends StatefulWidget {
 
 class _TaskEditorState extends State<_TaskEditor> {
   late final _title = TextEditingController(text: widget.task.title);
-  late DateTime? _due = widget.task.due;
+  late DateTime? _due = widget.task.displayDue;
   late bool _hasTime = widget.task.hasTime;
   late Priority _priority = widget.task.priority;
 
@@ -89,7 +89,9 @@ class _TaskEditorState extends State<_TaskEditor> {
   void _save() {
     widget.task
       ..title = _title.text.trim()
-      ..due = _due
+      ..due = _due == null || _hasTime
+          ? _due
+          : DateTime.utc(_due!.year, _due!.month, _due!.day, 16, 59).toLocal()
       ..hasTime = _hasTime
       ..priority = _priority;
     Navigator.of(context).pop(true);

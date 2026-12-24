@@ -4,11 +4,11 @@
 \section{Kết quả đạt được}
 Nhóm đã hoàn thành một sản phẩm chạy được từ đầu đến cuối và phát hành cho người dùng thử. Các kết quả chính gồm:
 \begin{itemize}
-\item \textbf{Ứng dụng Android 3Next} (phiên bản 1.0.3, bản thử RC3) cho phép ghi việc bằng chữ hoặc giọng nói tiếng Việt, kiểm tra và sửa các việc được tách, xem Top 3 việc nên làm tiếp kèm lý do, sửa và xóa việc đã lưu, nhận thông báo nhắc việc, dùng widget trên màn hình chính, và tiếp tục dùng khi mất mạng. Ứng dụng đã được cài và chạy trên Android 13 (API 33).
+\item \textbf{Ứng dụng Android 3Next} (phiên bản 1.0.3, bản thử RC4) cho phép ghi việc bằng chữ hoặc giọng nói tiếng Việt, kiểm tra và sửa các việc được tách, xem Top 3 việc nên làm tiếp kèm lý do, sửa và xóa việc đã lưu, nhận thông báo nhắc việc, dùng widget trên màn hình chính, và tiếp tục dùng khi mất mạng. Nhóm đã kiểm tra RC3 trên Android 13 (API 33).
 \item \textbf{Backend NestJS trên Azure App Service} đảm nhận việc tách câu tiếng Việt thành các việc, chuẩn hóa thời hạn theo UTC, xếp hạng Top 3 và lưu dữ liệu ra tệp JSON. Từ RC3, mỗi bản cài có một khóa ngẫu nhiên riêng nên người dùng không thấy việc của nhau.
 \item \textbf{Chất lượng và giám sát:} backend có 37 bài kiểm thử và ứng dụng có 25 bài, đều qua; mỗi lần đẩy mã đều chạy kiểm thử tự động; lỗi của ứng dụng được gửi về Sentry với cấu hình không gửi thông tin cá nhân.
 \item \textbf{Phát hành và truyền thông:} tệp APK ký release trên GitHub Releases, landing page có hướng dẫn cài đặt, poster khổ A0, và tài liệu dự án trên wiki.
-\item \textbf{Đánh giá với người dùng:} năm người ngoài nhóm dùng thử, nhóm tổng hợp được chín vấn đề, trong đó có một vấn đề nghiêm trọng về riêng tư dữ liệu. Bản RC3 xử lý cả chín vấn đề.
+\item \textbf{Đánh giá với người dùng.} Đợt đầu ghi nhận chín vấn đề trên RC2. Nhóm xử lý các vấn đề này ở RC3. Đợt cuối thu 5 phiếu về RC3 và RC4, trong đó 4 người xác nhận đã trực tiếp sử dụng ứng dụng.
 \end{itemize}
 Một kết quả quan trọng không kém là những bài học về quy trình: lỗi khởi động chỉ xuất hiện ở bản release (chương~6) và lỗi dữ liệu dùng chung chỉ lộ ra khi nhiều người cùng dùng (chương~7). Cả hai đều không thể phát hiện nếu chỉ thử trong nhóm và chỉ dùng bản debug.
 
@@ -18,7 +18,7 @@ Một kết quả quan trọng không kém là những bài học về quy trìn
 \item \textbf{Chưa kiểm tra trên điện thoại thật.} Phần lớn kiểm tra chức năng được làm trên máy ảo Android 13. Nhận dạng giọng nói, thông báo nhắc việc và widget chưa được kiểm tra đầy đủ trên nhiều dòng máy thật, nơi cách hệ điều hành quản lý pin và báo thức có thể khác.
 \item \textbf{Parser theo quy tắc có giới hạn.} Bộ tách việc nhận diện được các cách nói thời gian phổ biến nhưng sẽ bỏ sót hoặc hiểu sai những câu nói tự do hơn. Chế độ Gemini linh hoạt hơn nhưng phụ thuộc dịch vụ ngoài và khóa API.
 \item \textbf{Mẫu đánh giá nhỏ.} Năm người thử do nhóm tự tìm, dùng ứng dụng tự do và không có số liệu định lượng, nên kết quả chỉ cho biết hướng cải tiến chứ không kết luận được hiệu quả chung.
-\item \textbf{Chín cải tiến ở RC3 chưa được người thử dùng lại.} Nhóm có kiểm thử tự động cho các thay đổi chính nhưng chưa kiểm tra lại cùng những người đã góp ý.
+\item \textbf{Giới hạn của khảo sát.} Nhóm chưa đối chiếu được từng phản hồi với mã build hoặc với người đã góp ý ở đợt đầu. Hai trong bốn người dùng cho biết ứng dụng chỉ hiểu đúng một phần ngày giờ.
 \item \textbf{Phụ thuộc hạ tầng.} Ứng dụng cần kết nối đến một máy chủ duy nhất trên Azure để tách việc. Khi mất mạng, ứng dụng giữ lại ghi chú nhưng người dùng phải bấm tách lại.
 \end{itemize}
 
@@ -28,6 +28,7 @@ Theo thứ tự ưu tiên của nhóm:
 \item \textbf{Thêm tài khoản đăng nhập} để dữ liệu gắn với người dùng thay vì bản cài, cho phép dùng trên nhiều thiết bị và khôi phục khi cài lại. Nhóm đã có nhánh thử PostgreSQL và JWT làm điểm bắt đầu.
 \item \textbf{Kiểm tra trên nhiều điện thoại thật}, đặc biệt các dòng máy có chế độ tiết kiệm pin mạnh, để chắc chắn thông báo nhắc việc và widget hoạt động ổn định.
 \item \textbf{Cải thiện parser} bằng cách thu thập các câu mà người thử nhập thật (có sự đồng ý), đo độ chính xác trên tập câu đó, rồi bổ sung quy tắc hoặc dùng mô hình ngôn ngữ cho các trường hợp khó.
+\item \textbf{Lịch tháng trong 3Next.} Hướng thiết kế cho v1.0.4 là chuyển giữa danh sách và lịch ngay trên màn Việc của tôi. Người dùng chọn ngày để xem việc đến hạn, xem số việc chưa xong và lọc việc quá hạn hoặc chưa có hạn. Nhóm đã thử nghiệm giao diện này sau phạm vi đánh giá BTL3.
 \item \textbf{Tích hợp lịch.} Một người thử mong muốn tự đặt lịch trên Google Calendar. Bước đầu là nút ``Thêm vào Google Calendar'' mở sẵn sự kiện trên máy mà không cần đăng nhập, sau đó mới tính đến đồng bộ hai chiều khi đã có tài khoản.
 \item \textbf{Tự động gửi lại ghi chú khi có mạng} bằng tác vụ nền, thay vì chờ người dùng bấm.
 \item \textbf{Đưa lên Google Play} khi đã ổn định, sử dụng lại phần backend hiện có.

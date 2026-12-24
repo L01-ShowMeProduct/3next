@@ -3,9 +3,10 @@
 % Mục 2.6 của đề. Người phụ trách: Quân, Chính.
 
 \section{Kiểm thử với người dùng}
+\subsection{Đợt 1: ghi nhận vấn đề trên RC2}
 Ngày 21/12/2026, năm người ngoài nhóm dùng thử ứng dụng. Họ dùng bản \texttt{v1.0.3-rc.2} đã cài trên điện thoại của mình, kết nối với máy chủ Azure. Nhóm không giao nhiệm vụ cố định và không có người ngồi quan sát. Mỗi người tự dùng ứng dụng như bình thường: nhập việc cần làm, xem danh sách Top 3, đánh dấu hoàn thành và thử các màn hình khác. Sau khi dùng, họ góp ý, và nhóm tổng hợp thành các vấn đề ở bảng~\ref{tab:phanhoi} cùng mức độ nghiêm trọng do nhóm đánh giá.
 
-Vì không giao nhiệm vụ nên nhóm không đo tỉ lệ hoàn thành, và kết quả của đợt này là danh sách vấn đề chứ không phải số liệu định lượng. Mẫu chỉ có năm người do nhóm tự tìm, nên không đại diện cho toàn bộ sinh viên. Các nhận xét được ghi dưới dạng tóm tắt, không phải trích nguyên văn. \todo{thêm kết quả bảng hỏi ngắn gửi cho năm người đã dùng ứng dụng: mức hài lòng, cảm nhận về độ hữu ích, khó khăn gặp phải, đề xuất; ghi số người trả lời}
+Vì không giao nhiệm vụ nên nhóm không đo tỉ lệ hoàn thành, và kết quả của đợt này là danh sách vấn đề chứ không phải số liệu định lượng. Mẫu chỉ có năm người do nhóm tự tìm, nên không đại diện cho toàn bộ sinh viên. Các nhận xét được ghi dưới dạng tóm tắt, không phải trích nguyên văn.
 
 \section{Giám sát ứng dụng và chỉ số sử dụng}
 Ứng dụng gửi lỗi về Sentry (chương~4). Đến ngày 21/12/2026, project \texttt{3next-mobile} chỉ có một sự kiện kiểm tra tích hợp do nhóm tạo từ máy tính và chưa ghi nhận lỗi nào từ thiết bị của người thử. Nhóm chọn số lỗi theo phiên bản làm chỉ số độ tin cậy, vì lỗi khởi động ở bản RC1 (chương~6) cho thấy lỗi chỉ lộ ra ở bản release. Ứng dụng không thu thập dữ liệu sử dụng ở phía thiết bị, theo cam kết riêng tư ở chương~2, nên chỉ số tương tác lấy từ máy chủ, nơi dữ liệu đã được tách theo bản cài và không chứa thông tin cá nhân. \todo{Chính: từ Azure, ghi số bản cài có hoạt động, số ghi chú đã tách, số việc đã lưu và tỉ lệ việc hoàn thành trong đợt thử; và từ mục Metrics của App Service, số yêu cầu, số lỗi 5xx và thời gian phản hồi; diễn giải và nêu giới hạn vì mẫu nhỏ}
@@ -41,7 +42,7 @@ Bảng~\ref{tab:phanhoi} liệt kê chín vấn đề từ phản hồi của ng
 \captionof{table}{Phản hồi của người thử và cách xử lý ở bản RC3}
 \label{tab:phanhoi}
 
-Vấn đề quan trọng nhất là số 2. Ở RC2, mọi bản cài dùng chung một kho việc trên máy chủ, nên người thử thấy việc của người khác. Nhóm xử lý bằng cách đổi kiến trúc thay vì thêm tài khoản, vì thêm đăng nhập sẽ không kịp thời hạn: ứng dụng sinh khóa ngẫu nhiên 256 bit cho mỗi bản cài, máy chủ chỉ lưu mã băm của khóa và chọn dữ liệu theo mã đó (chương~4). Kết quả đã được kiểm tra trên bản chạy cục bộ: hai khóa khác nhau không thấy việc của nhau, thiếu khóa thì bị từ chối (401), và đường dẫn cũ không còn hoạt động. Hạn chế của cách làm là dữ liệu gắn với bản cài, nên gỡ ứng dụng sẽ mất việc đã lưu.
+Vấn đề quan trọng nhất là số 2. Ở RC2, mọi bản cài dùng chung một kho việc trên máy chủ, nên các bản cài có thể thấy việc của nhau. Nhóm xử lý bằng cách đổi kiến trúc thay vì thêm tài khoản, vì thêm đăng nhập sẽ không kịp thời hạn: ứng dụng sinh khóa ngẫu nhiên 256 bit cho mỗi bản cài, máy chủ chỉ lưu mã băm của khóa và chọn dữ liệu theo mã đó (chương~4). Kết quả đã được kiểm tra trên bản chạy cục bộ: hai khóa khác nhau không thấy việc của nhau, thiếu khóa thì bị từ chối (401), và đường dẫn cũ không còn hoạt động. Hạn chế của cách làm là dữ liệu gắn với bản cài, nên gỡ ứng dụng sẽ mất việc đã lưu.
 
 Các cải tiến còn lại là thay đổi giao diện và parser, được ghi nhận trong ghi chú phát hành RC3 và có kiểm thử tự động đi kèm (37 bài backend, 25 bài ứng dụng).
 
@@ -61,6 +62,20 @@ Hình~\ref{fig:rc3} minh họa các thay đổi giao diện của bản RC3. Ả
 \caption{Bản RC3: tab Top 3, tab Đã xong, màn chỉnh sửa việc, hộp xác nhận xóa và hộp chọn giờ}
 \label{fig:rc3}
 \end{figure}
+
+\subsection{Đợt 2: khảo sát sau khi dùng thử RC3 và RC4}
+
+Đây là đợt khảo sát cuối cùng của BTL3. Nhóm thu phản hồi về trải nghiệm sau các cải tiến ở RC3 và điều chỉnh giao diện ở RC4. Biểu mẫu hỏi người tham gia đã trực tiếp ghi việc trên Android hay chưa, nhưng không ghi mã build. Vì vậy, nhóm tổng hợp chung kết quả của đợt này và không so sánh riêng hai bản.
+
+Trong 5 phiếu nhận được, 4 người xác nhận đã dùng ứng dụng. Một người chưa trực tiếp dùng nên dừng ở câu sàng lọc. Các kết quả dưới đây tính trên 4 phiếu có trải nghiệm thực tế. Ba người nhập văn bản, hai người thử giọng nói và một người dùng câu ví dụ có sẵn. Mỗi người có thể chọn nhiều cách nhập.
+
+\begin{itemize}
+\item \textbf{Tách việc và nhận diện thời hạn.} Ba người cho biết ứng dụng tách đúng tất cả đầu việc, một người đánh giá đúng một phần. Về ngày giờ, hai người nhận được đầy đủ các mốc mong muốn và hai người chỉ nhận được một phần.
+\item \textbf{Chỉnh sửa và lựa chọn việc.} Ba người đánh giá đổi hạn gửi slide là dễ (4/5), một người chọn mức bình thường (3/5). Với Top 3, hai người chấm 5/5, một người chấm 4/5 và một người chấm 3/5. Một người giải thích rằng họ thường xem việc đứng đầu rồi cân nhắc mức ưu tiên tại thời điểm đó.
+\item \textbf{Hài lòng và khó khăn.} Hai người hài lòng (4/5) và hai người rất hài lòng (5/5). Ba người không gặp khó khăn. Người còn lại gặp khó khăn khi kiểm tra việc vừa tách và khi đổi hạn hoặc mức ưu tiên. Hai câu tự luận về lỗi cụ thể và đề xuất cải tiến đều để trống.
+\end{itemize}
+
+Dù cả bốn người đều hài lòng, hai người vẫn gặp sai lệch về ngày giờ. Nhóm ưu tiên kiểm tra các câu có nhiều mốc thời gian và giữ bước xác nhận trước khi lưu. Đây là đánh giá tự báo cáo trên mẫu nhỏ. Biểu mẫu không ghi lại thao tác hay câu nhập gốc nên chưa thể tính tỷ lệ hoàn thành tác vụ hoặc độ chính xác kỹ thuật của bộ tách việc từ các phiếu này.
 
 \section{Vấn đề còn tồn tại và hướng phát triển}
 Một người thử mong muốn đăng nhập bằng Google rồi để ứng dụng tự đặt lịch trên Google Calendar của tài khoản đó. Nhóm chưa làm vì tính năng cần đăng ký OAuth với Google và tài khoản người dùng, vượt quá thời hạn của bài tập. Hướng phát triển gồm ba bước: thêm đăng nhập để dữ liệu theo người dùng thay vì theo bản cài, thêm nút ``Thêm vào Google Calendar'' mở sẵn sự kiện trên máy mà không cần đăng nhập, rồi đồng bộ lịch hai chiều. Hai hạn chế khác đã biết là chưa kiểm tra giọng nói và thông báo trên điện thoại thật, và độ chính xác của parser mới đo trên bộ câu mẫu của nhóm. Các vấn đề này đã được ghi vào hệ thống theo dõi issue của dự án, kèm đề xuất và bước tiếp theo: tài khoản đăng nhập (\#56), tích hợp Google Calendar (\#57), kiểm tra trên nhiều điện thoại thật (\#58), cải thiện parser bằng câu thật (\#59) và tự động gửi lại ghi chú khi có mạng (\#60).

@@ -20,11 +20,11 @@ US3 & Ứng dụng tự tách thành từng việc kèm hạn và mức ưu tiê
 \hline
 US4 & Người dùng xem và sửa các việc vừa tách trước khi lưu & F4 (N4) & Sửa hoặc xóa từng việc trước khi lưu\\
 \hline
-US5 & Người dùng thấy đúng 3 việc nên làm tiếp theo, kèm lý do & F5 (N3, N4) & Tối đa 3 việc, mỗi việc có lý do xếp hạng, cho đổi thứ tự\\
+US5 & Người dùng thấy đúng 3 việc nên làm tiếp theo, kèm lý do & F5 (N3, N4) & Tối đa 3 việc, mỗi việc có lý do xếp hạng, cho đổi thứ tự (đổi thứ tự mới có ở API)\\
 \hline
 US6 & Người dùng đánh dấu xong bằng một chạm & F6 (N3) & Việc xong biến khỏi Top 3 và Top 3 được xếp lại\\
 \hline
-US7 & Người dùng được nhắc khi có việc gấp sắp đến hạn & F7 (N5) & Có thông báo cho việc gấp hoặc sắp đến hạn; mở thông báo dẫn tới Top 3\\
+US7 & Người dùng được nhắc khi có việc gấp sắp đến hạn & F7 (N5) & Có thông báo cho việc gấp hoặc sắp đến hạn; mở thông báo dẫn tới Top 3 (phần dẫn tới Top 3 chưa làm)\\
 \hline
 US8 & Người dùng xem Top 3 ngay trên màn hình chính & F8 (N6) & Widget hiển thị Top 3 và cập nhật sau khi xác nhận hoặc hoàn thành\\
 \hline
@@ -46,7 +46,7 @@ Tương thích & Chạy trên Android 13 (API 33) trở lên theo yêu cầu c�
 \hline
 Mất mạng & Mở lại ứng dụng khi không có mạng vẫn thấy danh sách việc gần nhất, đánh dấu xong vẫn được, và ghi chú mới không bị mất\\
 \hline
-Phản hồi & Việc tách một đoạn ghi chú phải xong trong thời gian người dùng còn chờ được; có trạng thái đang xử lý và có cách thử lại khi lỗi \todo{ghi số đo thời gian tách trên server thật nếu đo}\\
+Phản hồi & Việc tách một đoạn ghi chú phải xong trong thời gian người dùng còn chờ được; có trạng thái đang xử lý và có cách thử lại khi lỗi. Nhóm chưa đo thời gian tách một cách có hệ thống trên máy chủ thật\\
 \hline
 Tiếp cận & Vùng chạm tối thiểu 48dp, có nhãn cho trình đọc màn hình, độ tương phản đủ đọc, giao diện không vỡ khi chữ phóng 200\%. Đã có kiểm thử tự động cho các điểm này\\
 \hline

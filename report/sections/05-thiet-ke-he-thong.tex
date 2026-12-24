@@ -193,6 +193,10 @@ Bảng~\ref{tab:ma-http} trình bày các mã phản hồi HTTP:
 \hline
 \texttt{409} & Xung đột trạng thái khi gọi \texttt{parse} lặp lại hoặc \texttt{DELETE} trong lúc \texttt{Capture} ở trạng thái \texttt{pending}.\\
 \hline
+\texttt{429} & Một địa chỉ IP gọi \texttt{/v2} quá 300 lần một phút.\\
+\hline
+\texttt{503} & Máy chủ chưa ghi được dữ liệu ra tệp; dữ liệu trước đó được giữ nguyên.\\
+\hline
 \texttt{502}, \texttt{504} & Lỗi đọc phản hồi Gemini (\texttt{502}) hoặc vượt \texttt{GEMINI\_TIMEOUT\_MS} (\texttt{504}); Backend đưa \texttt{Capture} về \texttt{draft} để thử lại.\\
 \hline
 \end{longtable}

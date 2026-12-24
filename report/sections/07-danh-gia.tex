@@ -9,15 +9,15 @@ Ngày 21/12/2026, năm người ngoài nhóm dùng thử ứng dụng. Họ dùn
 Vì không giao nhiệm vụ nên nhóm không đo tỉ lệ hoàn thành, và kết quả của đợt này là danh sách vấn đề chứ không phải số liệu định lượng. Mẫu chỉ có năm người do nhóm tự tìm, nên không đại diện cho toàn bộ sinh viên. Các nhận xét được ghi dưới dạng tóm tắt, không phải trích nguyên văn.
 
 \section{Giám sát ứng dụng và chỉ số sử dụng}
-Ứng dụng gửi lỗi về Sentry (chương~4). Đến ngày 21/12/2026, project \texttt{3next-mobile} chỉ có một sự kiện kiểm tra tích hợp do nhóm tạo từ máy tính và chưa ghi nhận lỗi nào từ thiết bị của người thử. Nhóm chọn số lỗi theo phiên bản làm chỉ số độ tin cậy, vì lỗi khởi động ở bản RC1 (chương~6) cho thấy lỗi chỉ lộ ra ở bản release. Ứng dụng không thu thập dữ liệu sử dụng ở phía thiết bị, theo cam kết riêng tư ở chương~2, nên chỉ số tương tác lấy từ máy chủ, nơi dữ liệu đã được tách theo bản cài và không chứa thông tin cá nhân. \todo{Chính: từ Azure, ghi số bản cài có hoạt động, số ghi chú đã tách, số việc đã lưu và tỉ lệ việc hoàn thành trong đợt thử; và từ mục Metrics của App Service, số yêu cầu, số lỗi 5xx và thời gian phản hồi; diễn giải và nêu giới hạn vì mẫu nhỏ}
+Ứng dụng gửi lỗi về Sentry (chương~4). Đến ngày 21/12/2026, project \texttt{3next-mobile} chỉ có một sự kiện kiểm tra tích hợp do nhóm tạo từ máy tính và chưa ghi nhận lỗi nào từ thiết bị của người thử. Nhóm chọn số lỗi theo phiên bản làm chỉ số độ tin cậy, vì lỗi khởi động ở bản RC1 (chương~6) cho thấy lỗi chỉ lộ ra ở bản release. Ứng dụng không thu thập dữ liệu sử dụng ở phía thiết bị, theo cam kết riêng tư ở chương~2, nên nhóm không đếm lượt dùng trên thiết bị. Chỉ số tương tác của đợt này lấy từ bảng hỏi ở mục~7.1: sáu người đã dùng chọn cách nhập là năm người nhập văn bản, hai người dùng giọng nói và ba người dùng câu ví dụ có sẵn (mỗi người có thể chọn nhiều cách), tức nhập văn bản được dùng nhiều nhất và giọng nói được thử ở một phần ba số người. Nhóm chưa lấy số liệu sử dụng và số yêu cầu từ máy chủ Azure, nên báo cáo không nêu số bản cài hoạt động, số việc đã lưu hay thời gian phản hồi. Với mẫu sáu người, các chỉ số trên chỉ mang tính mô tả, không dùng để kết luận về mức sử dụng chung.
 
 \section{Vấn đề phát hiện và cải tiến đã thực hiện}
-Bảng~\ref{tab:phanhoi} liệt kê chín vấn đề từ phản hồi của người thử, sắp theo mức độ, cùng cách xử lý trong bản \texttt{v1.0.3-rc.3}:
+Bảng~\ref{tab:phanhoi} liệt kê chín vấn đề từ phản hồi của người thử, sắp theo mức độ, cùng cách xử lý trong bản nộp RC4:
 
 \begin{center}
 \begin{tabular}{|c|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{4.1cm}|}
 \hline
-\textbf{\#} & \textbf{Vấn đề} & \textbf{Mức độ} & \textbf{Đề xuất} & \textbf{Xử lý ở RC3}\\
+\textbf{\#} & \textbf{Vấn đề} & \textbf{Mức độ} & \textbf{Đề xuất} & \textbf{Xử lý ở RC4}\\
 \hline
 2 & Người dùng nhìn thấy công việc của nhau & Nghiêm trọng & Định danh ẩn danh từng bản cài, phân quyền dữ liệu phía máy chủ & Mỗi bản cài sinh khóa ngẫu nhiên riêng, máy chủ tách dữ liệu theo khóa; API chuyển sang \texttt{/v2}\\
 \hline
@@ -39,16 +39,16 @@ Bảng~\ref{tab:phanhoi} liệt kê chín vấn đề từ phản hồi của ng
 \hline
 \end{tabular}
 \end{center}
-\captionof{table}{Phản hồi của người thử và cách xử lý ở bản RC3}
+\captionof{table}{Phản hồi của người thử và cách xử lý ở bản RC4}
 \label{tab:phanhoi}
 
 Vấn đề quan trọng nhất là số 2. Ở RC2, mọi bản cài dùng chung một kho việc trên máy chủ, nên các bản cài có thể thấy việc của nhau. Nhóm xử lý bằng cách đổi kiến trúc thay vì thêm tài khoản, vì thêm đăng nhập sẽ không kịp thời hạn: ứng dụng sinh khóa ngẫu nhiên 256 bit cho mỗi bản cài, máy chủ chỉ lưu mã băm của khóa và chọn dữ liệu theo mã đó (chương~4). Kết quả đã được kiểm tra trên bản chạy cục bộ: hai khóa khác nhau không thấy việc của nhau, thiếu khóa thì bị từ chối (401), và đường dẫn cũ không còn hoạt động. Hạn chế của cách làm là dữ liệu gắn với bản cài, nên gỡ ứng dụng sẽ mất việc đã lưu.
 
-Các cải tiến còn lại là thay đổi giao diện và parser, được ghi nhận trong ghi chú phát hành RC3 và có kiểm thử tự động đi kèm (37 bài backend, 25 bài ứng dụng).
+Các cải tiến còn lại là thay đổi giao diện và parser, được ghi nhận trong ghi chú phát hành RC3 và có kiểm thử tự động đi kèm (tại thời điểm RC3: 37 bài backend, 25 bài ứng dụng).
 
 \paragraph{Xác minh cải tiến.} Ngày 22/12/2026 nhóm kiểm tra lại cải tiến cách ly dữ liệu trên máy chủ Azure đang chạy, bằng hai khóa sinh ngẫu nhiên và dữ liệu thử được xóa ngay sau đó. Kết quả: yêu cầu không có khóa bị từ chối với mã 401; đường dẫn cũ \texttt{/tasks} trả 404; khóa thứ nhất tạo được một việc và thấy việc đó; khóa thứ hai thấy danh sách rỗng và xóa việc của khóa thứ nhất thì nhận 404; khóa thứ nhất xóa được việc của mình. So với RC2, nơi mọi bản cài thấy chung một danh sách, vấn đề nghiêm trọng nhất đã được xử lý và kiểm chứng trên môi trường thật.
 
-Hình~\ref{fig:rc3} minh họa các thay đổi giao diện của bản RC3. Ảnh do nhóm chụp ngày 22/12/2026 trên máy ảo Android 13 bằng APK \texttt{v1.0.3-rc.3}, với dữ liệu mẫu.
+Hình~\ref{fig:rc3} minh họa các thay đổi giao diện của bản RC4. Ảnh do nhóm chụp ngày 22/12/2026 trên máy ảo Android 13 bằng APK \texttt{v1.0.3-rc.3}, với dữ liệu mẫu. Bản nộp RC4 giữ nguyên các màn hình này và chỉ căn lại vạch chỉ báo của ba tab, nên ảnh vẫn phản ánh giao diện của bản nộp.
 
 \begin{figure}[H]
 \centering
@@ -59,7 +59,7 @@ Hình~\ref{fig:rc3} minh họa các thay đổi giao diện của bản RC3. Ả
 \medskip
 \includegraphics[width=0.3\textwidth]{figures/rc3-delete.png}\hspace{0.05\textwidth}
 \includegraphics[width=0.3\textwidth]{figures/rc3-time.png}
-\caption{Bản RC3: tab Top 3, tab Đã xong, màn chỉnh sửa việc, hộp xác nhận xóa và hộp chọn giờ}
+\caption{Bản RC4: tab Top 3, tab Đã xong, màn chỉnh sửa việc, hộp xác nhận xóa và hộp chọn giờ}
 \label{fig:rc3}
 \end{figure}
 

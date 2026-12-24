@@ -67,15 +67,32 @@ Hình~\ref{fig:rc3} minh họa các thay đổi giao diện của bản RC3. Ả
 
 Đây là đợt khảo sát cuối cùng của BTL3. Nhóm thu phản hồi về trải nghiệm sau các cải tiến ở RC3 và điều chỉnh giao diện ở RC4. Biểu mẫu hỏi người tham gia đã trực tiếp ghi việc trên Android hay chưa, nhưng không ghi mã build. Vì vậy, nhóm tổng hợp chung kết quả của đợt này và không so sánh riêng hai bản.
 
-Trong 5 phiếu nhận được, 4 người xác nhận đã dùng ứng dụng. Một người chưa trực tiếp dùng nên dừng ở câu sàng lọc. Các kết quả dưới đây tính trên 4 phiếu có trải nghiệm thực tế. Ba người nhập văn bản, hai người thử giọng nói và một người dùng câu ví dụ có sẵn. Mỗi người có thể chọn nhiều cách nhập.
+Nhóm nhận 7 phiếu, trong đó 6 người xác nhận đã trực tiếp ghi việc trên Android. Một người chưa dùng nên dừng ở câu sàng lọc và bị loại. Các kết quả dưới đây tính trên 6 phiếu có trải nghiệm thực tế. Năm người nhập văn bản, hai người thử giọng nói và ba người dùng câu ví dụ có sẵn. Mỗi người có thể chọn nhiều cách nhập. Dữ liệu ẩn danh của đợt này nằm ở \texttt{report/evidence/khao-sat-rc3.csv} trong repo \texttt{3next}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|>{\raggedright\arraybackslash}p{5.6cm}|>{\centering\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{5.2cm}|}
+\hline
+\textbf{Câu hỏi (thang 1 đến 5)} & \textbf{Điểm trung bình} & \textbf{Phân bố}\\
+\hline
+Mức hài lòng chung & 4,33 & 5 điểm: 2 người; 4 điểm: 4 người\\
+\hline
+Mức hữu ích của Top 3 khi chọn việc làm trước & 4,17 & 5 điểm: 2; 4 điểm: 3; 3 điểm: 1\\
+\hline
+Mức dễ khi đổi hạn gửi slide & 3,67 & 4 điểm: 4; 3 điểm: 2\\
+\hline
+\end{tabular}
+\caption{Kết quả bảng hỏi đợt 2 (6 người đã dùng, thang 5 điểm)}
+\end{table}
 
 \begin{itemize}
-\item \textbf{Tách việc và nhận diện thời hạn.} Ba người cho biết ứng dụng tách đúng tất cả đầu việc, một người đánh giá đúng một phần. Về ngày giờ, hai người nhận được đầy đủ các mốc mong muốn và hai người chỉ nhận được một phần.
-\item \textbf{Chỉnh sửa và lựa chọn việc.} Ba người đánh giá đổi hạn gửi slide là dễ (4/5), một người chọn mức bình thường (3/5). Với Top 3, hai người chấm 5/5, một người chấm 4/5 và một người chấm 3/5. Một người giải thích rằng họ thường xem việc đứng đầu rồi cân nhắc mức ưu tiên tại thời điểm đó.
-\item \textbf{Hài lòng và khó khăn.} Hai người hài lòng (4/5) và hai người rất hài lòng (5/5). Ba người không gặp khó khăn. Người còn lại gặp khó khăn khi kiểm tra việc vừa tách và khi đổi hạn hoặc mức ưu tiên. Hai câu tự luận về lỗi cụ thể và đề xuất cải tiến đều để trống.
+\item \textbf{Tách việc và nhận diện thời hạn.} Bốn người cho biết ứng dụng tách đúng tất cả đầu việc, một người đánh giá đúng một phần và một người chọn không đúng việc nào. Về ngày giờ, ba người nhận được đầy đủ các mốc mong muốn, hai người chỉ nhận được một phần và một người không nêu ngày giờ.
+\item \textbf{Chỉnh sửa và lựa chọn việc.} Đổi hạn là mục có điểm thấp nhất (3,67), khớp với phản hồi đợt 1 về chọn giờ và chỉnh sửa. Với Top 3, người dùng thường nhìn việc đứng đầu rồi cân nhắc mức ưu tiên và thời hạn gần nhất tại thời điểm đó.
+\item \textbf{Hài lòng và khó khăn.} Bốn người không gặp khó khăn. Một người gặp khó khăn khi kiểm tra việc vừa tách và khi đổi hạn hoặc mức ưu tiên. Một người gặp khó khăn ở ba bước: ghi việc bằng chữ hoặc giọng nói, kiểm tra việc vừa tách và đánh dấu đã xong.
+\item \textbf{Phản hồi tự luận.} Hai người viết thêm. Một người nhập một câu có việc cần cân nhắc và việc đọc tài liệu, kèm cụm ``chưa cần gấp'', và ứng dụng không tách ra việc nào. Người này đề nghị ứng dụng có hộp hướng dẫn cách viết để tách đúng, và nhận xét thông báo hoàn thành và hoàn tác hiện lâu, che thao tác bên dưới. Người còn lại muốn chỉnh thời gian cho việc một cách trực quan và đề xuất nhắc trước hạn 7 ngày, 3 ngày và 1 ngày.
 \end{itemize}
 
-Dù cả bốn người đều hài lòng, hai người vẫn gặp sai lệch về ngày giờ. Nhóm ưu tiên kiểm tra các câu có nhiều mốc thời gian và giữ bước xác nhận trước khi lưu. Đây là đánh giá tự báo cáo trên mẫu nhỏ. Biểu mẫu không ghi lại thao tác hay câu nhập gốc nên chưa thể tính tỷ lệ hoàn thành tác vụ hoặc độ chính xác kỹ thuật của bộ tách việc từ các phiếu này.
+Ba phản hồi tự luận đã được ghi thành issue: câu không có hạn rõ ràng không được tách (\#63), thông báo hoàn tác hiện lâu (\#64) và nhắc trước hạn nhiều mốc (\#65). Đợt này có ba giới hạn. Mẫu chỉ 6 người do nhóm tìm nên không đại diện cho toàn bộ sinh viên. Điểm số là tự đánh giá, nhóm không quan sát thao tác và không đo tỉ lệ hoàn thành hay độ chính xác kỹ thuật của bộ tách việc. Biểu mẫu cũng không ghi mã bản build nên kết quả không tách riêng RC3 và RC4.
 
 \section{Vấn đề còn tồn tại và hướng phát triển}
-Một người thử mong muốn đăng nhập bằng Google rồi để ứng dụng tự đặt lịch trên Google Calendar của tài khoản đó. Nhóm chưa làm vì tính năng cần đăng ký OAuth với Google và tài khoản người dùng, vượt quá thời hạn của bài tập. Hướng phát triển gồm ba bước: thêm đăng nhập để dữ liệu theo người dùng thay vì theo bản cài, thêm nút ``Thêm vào Google Calendar'' mở sẵn sự kiện trên máy mà không cần đăng nhập, rồi đồng bộ lịch hai chiều. Hai hạn chế khác đã biết là chưa kiểm tra giọng nói và thông báo trên điện thoại thật, và độ chính xác của parser mới đo trên bộ câu mẫu của nhóm. Các vấn đề này đã được ghi vào hệ thống theo dõi issue của dự án, kèm đề xuất và bước tiếp theo: tài khoản đăng nhập (\#56), tích hợp Google Calendar (\#57), kiểm tra trên nhiều điện thoại thật (\#58), cải thiện parser bằng câu thật (\#59) và tự động gửi lại ghi chú khi có mạng (\#60).
+Một người thử mong muốn đăng nhập bằng Google rồi để ứng dụng tự đặt lịch trên Google Calendar của tài khoản đó. Nhóm chưa làm vì tính năng cần đăng ký OAuth với Google và tài khoản người dùng, chưa có điều kiện triển khai trong phạm vi bài tập. Hướng phát triển gồm ba bước: thêm đăng nhập để dữ liệu theo người dùng thay vì theo bản cài, thêm nút ``Thêm vào Google Calendar'' mở sẵn sự kiện trên máy mà không cần đăng nhập, rồi đồng bộ lịch hai chiều. Hai hạn chế khác đã biết là chưa kiểm tra giọng nói và thông báo trên điện thoại thật, và độ chính xác của parser mới đo trên bộ câu mẫu của nhóm. Các vấn đề này đã được ghi vào hệ thống theo dõi issue của dự án, kèm đề xuất và bước tiếp theo: tài khoản đăng nhập (\#56), tích hợp Google Calendar (\#57), kiểm tra trên nhiều điện thoại thật (\#58), cải thiện parser bằng câu thật (\#59) và tự động gửi lại ghi chú khi có mạng (\#60).

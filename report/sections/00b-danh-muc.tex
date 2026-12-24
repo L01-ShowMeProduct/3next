@@ -1,8 +1,12 @@
 % !TeX root = ../main.tex
 \chapter*{Danh mục từ viết tắt}
 \addcontentsline{toc}{chapter}{Danh mục từ viết tắt}
-\begin{tabular}{@{\hspace{1em}}p{2.6cm}p{11cm}}
+\begingroup\small\renewcommand{\arraystretch}{0.92}
+\begin{longtable}{@{\hspace{1em}}p{2.6cm}p{11cm}}
 \textbf{Viết tắt} & \textbf{Ý nghĩa đầy đủ}\\
+\endfirsthead
+\textbf{Viết tắt} & \textbf{Ý nghĩa đầy đủ}\\
+\endhead
 AI & Artificial Intelligence\\
 API & Application Programming Interface\\
 APK & Android Package\\
@@ -17,7 +21,7 @@ DSN & Data Source Name (địa chỉ gửi lỗi của Sentry)\\
 ERD & Entity Relationship Diagram\\
 ĐHQG & Đại học Quốc gia\\
 GVHD & Giảng viên hướng dẫn\\
-HTTP / HTTPS & Hypertext Transfer Protocol / Hypertext Transfer Protocol Secure\\
+HTTP, HTTPS & Hypertext Transfer Protocol (Secure)\\
 ID & Identifier (mã định danh)\\
 ISO & International Organization for Standardization\\
 JSON & JavaScript Object Notation\\
@@ -37,7 +41,8 @@ UML & Unified Modeling Language\\
 UTC & Coordinated Universal Time\\
 UUID & Universally Unique Identifier\\
 XML & Extensible Markup Language\\
-\end{tabular}
+\end{longtable}
+\endgroup
 
 
 

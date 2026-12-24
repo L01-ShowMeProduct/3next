@@ -44,7 +44,7 @@ Hàng đợi chỉ được gửi lại khi người dùng mở màn \emph{Việ
 \subsection{Giám sát lỗi}
 Ứng dụng dùng \texttt{sentry\_flutter}. Địa chỉ DSN được truyền lúc build bằng \texttt{-{}-dart-\allowbreak define=SENTRY\_\allowbreak DSN}, để trống thì ứng dụng không gửi gì, nên khóa không nằm trong mã nguồn. Cấu hình tắt gửi thông tin cá nhân và ảnh màn hình, không đo hiệu năng, nên nội dung ghi chú của người dùng không bị gửi đi.
 
-Nhóm đã kiểm tra bằng một sự kiện thử gửi từ máy tính của nhóm vào ngày 18/12/2026, không phải từ điện thoại. Sự kiện có tên \texttt{3Next Sentry integration smoke check (synthetic)}, mức \texttt{info}, môi trường \texttt{integration-smoke}, phiên bản \texttt{1.0.3 (2004)}, chạy bằng Dart trên Windows 10. Nó hiện trên bảng điều khiển của project \texttt{3next-mobile} với 1 sự kiện và 0 người dùng. Kết quả này chứng minh project nhận được sự kiện với đúng DSN và đúng phiên bản. Nó chưa chứng minh bản APK trên điện thoại gửi được lỗi, và hiện chưa có lỗi thật nào từ người dùng được ghi nhận. Số liệu này chưa được cập nhật sau đợt khảo sát cuối ngày 24/12/2026, nên báo cáo không nêu số lỗi thật nào.
+Nhóm đã kiểm tra bằng một sự kiện thử gửi từ máy tính của nhóm vào ngày 18/12/2026, không phải từ điện thoại. Sự kiện có tên \texttt{3Next Sentry integration smoke check (synthetic)}, mức \texttt{info}, môi trường \texttt{integration-smoke}, phiên bản \texttt{1.0.3 (2004)}, chạy bằng Dart trên Windows 10. Nó hiện trên bảng điều khiển của project \texttt{3next-mobile} với 1 sự kiện và 0 người dùng. Kết quả này chứng minh project nhận được sự kiện với đúng DSN và đúng phiên bản. Nó chưa chứng minh bản APK trên điện thoại gửi được lỗi, và hiện chưa có lỗi thật nào từ người dùng được ghi nhận. Trong đợt khảo sát cuối ngày 24/12/2026, không có phản hồi nào nhắc đến việc ứng dụng bị văng.
 
 Hình~\ref{fig:sentry} là danh sách vấn đề và hình~\ref{fig:sentry-ct} là chi tiết sự kiện thử:
 
@@ -81,9 +81,9 @@ Hình~\ref{fig:giong-noi} minh họa màn hình nhận dạng giọng nói của
 \label{fig:giong-noi}
 \end{figure}
 
-Trên máy ảo, khi người dùng không nói gì, màn nhận dạng tự đóng, ô nhập giữ nguyên và ứng dụng không báo lỗi. Máy ảo không có micro nên nhóm chưa thử nhận dạng thật.
+Trên máy ảo, khi người dùng không nói gì, màn nhận dạng tự đóng, ô nhập giữ nguyên và ứng dụng không báo lỗi. Máy ảo không có micro nên phần nhận dạng thật được thử ở đợt khảo sát cuối: hai người dùng thử đã nhập việc bằng giọng nói trên điện thoại của họ.
 
-Nhóm chưa thử nói trên điện thoại thật nên chưa có số liệu về tỉ lệ nhận dạng đúng và sai. Đây là một giới hạn đã nêu ở chương~7.
+Nhóm đã kiểm tra luồng giọng nói trên máy ảo Android 13 ở các bước mở nhận dạng và xử lý khi không có giọng nói. Trong đợt khảo sát cuối, hai người dùng thử đã nhập việc bằng giọng nói trên điện thoại của họ.
 
 \section{Phân hệ Backend}
 

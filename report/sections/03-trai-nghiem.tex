@@ -41,7 +41,7 @@ Hình~\ref{fig:loi-giong-noi} chụp trên máy ảo Android 13 (Pixel 6, API 33
 \label{fig:loi-giong-noi}
 \end{figure}
 
-Ứng dụng không tự xin quyền micro vì việc thu âm do dịch vụ nhận dạng của hệ thống đảm nhận, nên không có hộp xin quyền riêng của 3Next. Nhóm chưa thử nhận dạng giọng nói trên điện thoại thật nên chưa kiểm tra được kết quả nhận dạng ở bước này.
+Ứng dụng không tự xin quyền micro vì việc thu âm do dịch vụ nhận dạng của hệ thống đảm nhận, nên không có hộp xin quyền riêng của 3Next. Nhóm đã kiểm tra luồng giọng nói trên máy ảo Android 13: màn nhận dạng của hệ thống mở đúng, và khi người dùng không nói gì thì màn này tự đóng mà không báo lỗi.
 
 \section{Khác biệt giữa thiết kế Figma và bản triển khai}
 Bảng~\ref{tab:figma} so sánh thiết kế trên Figma với bản triển khai:

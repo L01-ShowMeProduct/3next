@@ -8,6 +8,7 @@ Nhóm đã hoàn thành một sản phẩm chạy được từ đầu đến cu
 \item \textbf{Backend NestJS trên Azure App Service} đảm nhận việc tách câu tiếng Việt thành các việc, chuẩn hóa thời hạn theo UTC, xếp hạng Top 3 và lưu dữ liệu ra tệp JSON. Ở RC4, mỗi bản cài có một khóa ngẫu nhiên riêng nên người dùng không thấy việc của nhau.
 \item \textbf{Chất lượng và giám sát:} ngày 24/12, 42 bài kiểm thử backend và 26 bài Flutter đều đạt. Ngày 25/12, sau khi bổ sung kiểm thử Hoàn tác, cả 27 bài Flutter đều đạt. Trong dự án, mỗi lần đẩy mã đều chạy kiểm thử tự động; lỗi của ứng dụng được gửi về Sentry với cấu hình không gửi thông tin cá nhân.
 \item \textbf{Phát hành và truyền thông:} tệp APK ký release trên GitHub Releases, landing page có hướng dẫn cài đặt, poster khổ A0, và tài liệu dự án trên wiki.
+\item \textbf{Sửa lỗi sau giám sát.} Nhóm đã khắc phục lỗi Hoàn tác sau khi rời danh sách (\#66) trong mã nguồn và xác minh bằng kiểm thử hồi quy (mục~7.2).
 \item \textbf{Đánh giá với người dùng.} Đợt đầu ghi nhận chín vấn đề trên RC2. Nhóm xử lý các vấn đề này ở RC3. Đợt cuối thu 7 phiếu về RC3 và RC4, trong đó 6 người xác nhận đã trực tiếp sử dụng ứng dụng.
 \end{itemize}
 Một kết quả quan trọng không kém là những bài học về quy trình: lỗi khởi động chỉ xuất hiện ở bản release (chương~6) và lỗi dữ liệu dùng chung chỉ lộ ra khi nhiều người cùng dùng (chương~7). Vì vậy, cần kiểm tra APK đã ký trên ít nhất hai bản cài độc lập trước khi phát hành.
@@ -25,12 +26,44 @@ Một kết quả quan trọng không kém là những bài học về quy trìn
 \section{Kế hoạch phát triển tiếp}
 Theo thứ tự ưu tiên của nhóm:
 \begin{enumerate}
-\item \textbf{Xác minh lỗi đổi trạng thái việc (issue \#66).} Khi phát hành bản có chứa sửa đổi, cần thử hoàn thành, mở lại và hoàn tác khi có mạng và khi mất mạng. Cần kiểm tra trạng thái trên danh sách, Top 3 và máy chủ sau đồng bộ. Theo dõi lỗi theo phiên bản và đếm tổng lượt đổi trạng thái cùng số lượt thất bại, không ghi nội dung việc. Chưa có số liệu sau phát hành để kết luận lỗi đã hết.
 \item \textbf{Thêm tài khoản đăng nhập} để dữ liệu gắn với người dùng thay vì bản cài, cho phép dùng trên nhiều thiết bị và khôi phục khi cài lại. Nhóm đã có nhánh thử PostgreSQL và JWT làm điểm bắt đầu.
 \item \textbf{Kiểm tra trên nhiều điện thoại thật}, đặc biệt các dòng máy có chế độ tiết kiệm pin mạnh, để chắc chắn thông báo nhắc việc và widget hoạt động ổn định.
 \item \textbf{Cải thiện parser} bằng cách thu thập các câu mà người thử nhập thật (có sự đồng ý), đo độ chính xác trên tập câu đó, rồi bổ sung quy tắc hoặc dùng mô hình ngôn ngữ cho các trường hợp khó.
-\item \textbf{Lịch tháng trong 3Next.} Hướng thiết kế cho v1.0.4 là chuyển giữa danh sách và lịch ngay trên màn Việc của tôi. Người dùng chọn ngày để xem việc đến hạn, xem số việc chưa xong và lọc việc quá hạn hoặc chưa có hạn. Nhóm đã thử nghiệm giao diện này sau phạm vi đánh giá BTL3.
+\item \textbf{Đánh giá lịch tháng} trên bản thử nghiệm v1.0.4 (mục~\ref{sec:lich104}) trước khi đưa vào luồng sử dụng chính.
 \item \textbf{Tích hợp lịch.} Một người thử mong muốn tự đặt lịch trên Google Calendar. Bước đầu là nút ``Thêm vào Google Calendar'' mở sẵn sự kiện trên máy mà không cần đăng nhập, sau đó mới tính đến đồng bộ hai chiều khi đã có tài khoản.
 \item \textbf{Tự động gửi lại ghi chú khi có mạng} bằng tác vụ nền, thay vì chờ người dùng bấm.
 \item \textbf{Đưa lên Google Play} khi đã ổn định, sử dụng lại phần backend hiện có.
 \end{enumerate}
+
+\clearpage
+\section{Định hướng sản phẩm: lịch tháng trong 3Next v1.0.4}
+\label{sec:lich104}
+
+Top 3 giúp người dùng chọn việc cần làm ngay. Khi lên kế hoạch cho cả tuần, sinh viên còn cần biết ngày nào có nhiều hạn nộp trùng nhau. Bản thử nghiệm v1.0.4 bổ sung lịch tháng ngay trong màn hình \textbf{Việc của tôi} để trả lời câu hỏi đó.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.32\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/v104-list.png}\\[4pt]
+\textbf{1. Danh sách}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/v104-month.png}\\[4pt]
+\textbf{2. Lịch tháng}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/v104-day.png}\\[4pt]
+\textbf{3. Việc theo ngày}
+\end{minipage}
+\caption[Từ danh sách đến lịch theo ngày trong bản thử nghiệm v1.0.4]{Ảnh chụp trên máy ảo Android 13 với dữ liệu mẫu, dùng \href{https://github.com/L01-ShowMeProduct/3next/releases/tag/v1.0.4}{APK v1.0.4 (build 2009)}.}
+\label{fig:lich104}
+\end{figure}
+
+\textbf{Cách sử dụng.} Từ danh sách, người dùng chạm biểu tượng lịch ở góc trên bên phải. Mỗi ngày có việc chưa hoàn thành được đánh dấu kèm số lượng. Khi chuyển từ ngày 25 sang 26/12, danh sách dưới lịch đổi từ “Gửi slide cho nhóm” lúc 18:00 sang “Họp nhóm” lúc 09:00. Việc “Mua bút” không có ngày cụ thể nên nằm trong bộ lọc \textbf{Chưa có hạn}.
+
+\textbf{Điều cần kiểm chứng.} Trong lần thử tiếp theo, nhóm dự kiến yêu cầu người tham gia tìm ngày có nhiều việc nhất trong tuần rồi xác định việc đến hạn sớm nhất trong ngày đó. Nhóm sẽ so sánh thời gian tìm kiếm và số câu trả lời đúng giữa chế độ danh sách và lịch.
+
+\textbf{Phạm vi đánh giá.} Bản nộp BTL3 là RC4. Lịch tháng là hướng phát triển sau đợt khảo sát RC3 và RC4. Sáu phiếu hợp lệ ở chương~7 chưa đánh giá tính năng này.

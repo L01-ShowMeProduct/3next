@@ -36,7 +36,7 @@ Kết nối API, lưu cục bộ và hàng đợi khi mất mạng & Claude, Cha
 \hline
 Mã Android gốc: nhận dạng giọng nói, widget Top 3, thông báo nhắc việc & Claude, ChatGPT; L2 & Dựng bản đầu widget Top 3 (Claude viết bản widget thử trong \texttt{android-\allowbreak widget/}); dựng và hỗ trợ sửa mã giọng nói, thông báo & Tích hợp với Flutter, chỉnh sửa; thử widget, thông báo và bản release trên máy ảo Android 13 & Khoa\\
 \hline
-Backend: API Tasks và Captures, lưu bền bằng tệp JSON & Gemini, ChatGPT (Chính); L1 \todo{công cụ của Thành, nếu có} & Giải thích, góp ý và hỗ trợ sửa lỗi; Claude viết bản backend NestJS ban đầu, sau đó nhóm thay bằng bản của nhóm & Viết mã API và lưu tệp, cấu hình, triển khai; chạy kiểm thử backend, kiểm tra dữ liệu còn sau khi khởi động lại & Chính, Thành\\
+Backend: API Tasks và Captures, lưu bền bằng tệp JSON & Gemini, ChatGPT (Chính); ChatGPT, Claude (Thành); L1 & Giải thích, góp ý và hỗ trợ sửa lỗi; Claude viết bản backend NestJS ban đầu, sau đó nhóm thay bằng bản của nhóm & Viết mã API và lưu tệp, cấu hình, triển khai; chạy kiểm thử backend, kiểm tra dữ liệu còn sau khi khởi động lại & Chính, Thành\\
 \hline
 Bộ tách việc tiếng Việt theo quy tắc và tích hợp Gemini & Claude, ChatGPT; L2 & Gợi ý và dựng quy tắc tách câu, nhận ngày giờ; hỗ trợ sửa lỗi & Bổ sung quy tắc, kiểm tra bằng kiểm thử parser và bộ 30 câu tiếng Việt & Quân\\
 \hline
@@ -46,13 +46,19 @@ Cách ly dữ liệu theo bản cài (khóa riêng, API \texttt{/v2}) & Gemini, 
 \hline
 Giám sát lỗi (Sentry), CI và triển khai lên Azure & Claude, ChatGPT, Gemini; L1 & Giải thích cách cấu hình, hỗ trợ gỡ lỗi & Tự cấu hình; kiểm tra bằng sự kiện thử trên Sentry, kết quả CI và máy chủ đang chạy & Quân, Chính\\
 \hline
-Kiến trúc hệ thống và lựa chọn công nghệ & L0 & Không dùng & Nhóm tự phân tích và quyết định & Thành\\
+Kiến trúc hệ thống và lựa chọn công nghệ & ChatGPT, Claude; L1 & Góp ý phương án và giải thích ưu, nhược điểm & Nhóm tự phân tích, đánh giá và quyết định & Thành\\
 \hline
 Thiết kế Figma và prototype & Claude; L1 & Rà soát số liệu trong file Figma (component, độ tương phản, vùng bấm) và nhận xét & Tự thiết kế giao diện, design system, prototype; tự chỉnh sửa & Thành\\
 \hline
 Kiểm thử tự động và thủ công, kiểm tra trên Android 13 & Claude, ChatGPT; L1 (kiểm thử tự động), L0 (thử thủ công) & Góp ý trường hợp kiểm thử, hỗ trợ sửa kiểm thử lỗi & Viết và chạy kiểm thử; tự thực hiện kịch bản thủ công trên Android 13 & Quân, Khoa\\
 \hline
 Làm việc với người thử và phân tích phản hồi & L0 & Không dùng & Tự tìm người thử, ghi nhận và phân loại phản hồi & Chính\\
+\hline
+Soạn báo cáo & Gemini; L1 & Góp ý cấu trúc, diễn đạt và rà soát & Tự soạn nội dung chính, chỉnh sửa và đối chiếu với sản phẩm & Quân, Chính\\
+\hline
+Landing page & Gemini; L1 & Hỗ trợ soạn nội dung, viết mã và kiểm tra responsive & Tự dựng trang, chỉnh sửa, rà soát nội dung và liên kết & Chính, Quân\\
+\hline
+Poster A0 & Gemini; L1 & Góp ý nội dung và bố cục & Tự thiết kế, chỉnh sửa và xác minh nội dung & Chính, Quân\\
 \hline
 \end{longtable}
 \captionof{table}{Khai báo sử dụng AI trong phát triển sản phẩm và soạn báo cáo}
@@ -67,7 +73,7 @@ Mỗi kho mã nguồn có tệp \texttt{AI\_ASSISTANCE.md}, nội dung khớp v�
 
 \section{Nội dung nhóm tự làm, không dùng AI}
 \begin{itemize}
-\item Kiến trúc hệ thống, lựa chọn công nghệ và các quyết định sản phẩm.
+\item Các quyết định sản phẩm.
 \item Thiết kế giao diện, design system và prototype trên Figma (AI chỉ rà soát, không thiết kế).
 \item Dữ liệu người dùng: khảo sát và phỏng vấn từ sinh viên thật, dùng thử và phản hồi của người ngoài nhóm. AI không tạo dữ liệu người dùng.
 \item Kiểm thử thủ công trên ứng dụng.

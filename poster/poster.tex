@@ -1,13 +1,11 @@
-% !TeX program = pdflatex
+% !TeX program = xelatex
 \documentclass[10pt]{article}
 \usepackage[a0paper,margin=0mm]{geometry}
-\usepackage[T5]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage[vietnamese]{babel}
-\usepackage{tgheros}
-\renewcommand{\familydefault}{\sfdefault}
-\usepackage{anyfontsize}
-\usepackage{graphicx,xcolor,qrcode,microtype}
+\usepackage{fontspec}
+\setmainfont{BeVietnamPro-Regular.ttf}[Path=fonts/,BoldFont=BeVietnamPro-Bold.ttf]
+\setsansfont{BeVietnamPro-Regular.ttf}[Path=fonts/,BoldFont=BeVietnamPro-Bold.ttf]
+\newfontfamily\disp{BeVietnamPro-Black.ttf}[Path=fonts/,LetterSpacing=-1.5]
+\usepackage{graphicx,xcolor,qrcode}
 \usepackage{tikz}
 \usetikzlibrary{shadows.blur,shapes.geometric,calc,decorations.pathmorphing}
 \definecolor{ink}{HTML}{152F57}
@@ -37,44 +35,53 @@
 % bien duoi hero
 \fill[soft] (-10,782) .. controls (250,720) and (550,850) .. (850,770) -- (850,700) -- (-10,700) -- cycle;
 \node[anchor=north west,inner sep=0] at (50,1160) {\includegraphics[width=64mm]{logo.png}};
-\node[anchor=north west,text=white,font=\fontsize{120}{130}\selectfont\bfseries] at (124,1162) {3Next};
-\node[anchor=north west,text=white,font=\fontsize{30}{38}\selectfont,text opacity=0.85] at (126,1085) {AI Quick Capture \& Next Action Assistant};
-\node[anchor=north west,text=white,font=\fontsize{92}{100}\selectfont\bfseries,align=left] at (50,1030) {Nói một câu.\\Biết ngay\\\textcolor{mint!40!white}{3 việc} cần\\làm tiếp.};
-\node[anchor=north west,text=white,font=\fontsize{36}{50}\selectfont,align=left,text width=380mm,text opacity=0.92] at (50,855) {Ghi nhanh việc trong đầu bằng chữ hoặc giọng nói. 3Next tách thành từng việc, nhận ra hạn, và chỉ cho bạn việc nên làm tiếp.};
+\node[anchor=north west,text=white,font=\disp\fontsize{120}{130}\selectfont] at (124,1162) {3Next};
+\node[anchor=north west,text=white,font=\fontsize{30}{38}\selectfont,text opacity=0.85] at (126,1104) {AI Quick Capture \& Next Action Assistant};
+\node[anchor=north west,text=white,font=\disp\fontsize{120}{118}\selectfont,align=left] at (50,1072) {Nói một câu.\\Biết ngay\\\textcolor{mint!40!white}{3 việc} cần\\làm tiếp.};
+\node[anchor=north west,text=white,font=\fontsize{36}{50}\selectfont,align=left,text width=380mm,text opacity=0.92] at (50,868) {Ghi nhanh việc trong đầu bằng chữ hoặc giọng nói. 3Next tách thành từng việc, nhận ra hạn, và chỉ cho bạn việc nên làm tiếp.};
 % dien thoai hero
-\node[rotate=7,anchor=center] at (565,945) {\phone{ui-1-ghi.jpg}{140}};
-\node[rotate=-4,anchor=center] at (700,925) {\phone{ui-4-top3.jpg}{170}};
+\node[rotate=7,anchor=center] at (565,955) {\phone{ui-1-ghi.jpg}{140}};
+\node[rotate=-4,anchor=center] at (700,937) {\phone{rc3-top3.png}{170}};
+%% ---------- vi sao can
+\foreach \i/\bn/\dsc [evaluate=\i as \x using {50+(\i-1)*249}] in {1/{1}/{câu nói là đủ để ghi\\nhiều việc, có hạn và ưu tiên},2/{3}/{việc nên làm tiếp,\\kèm lý do xếp hạng},3/{0}/{tài khoản phải tạo;\\dữ liệu tách riêng mỗi bản cài}}{
+ \fill[white,rounded corners=9mm,blur shadow={shadow blur steps=10,shadow xshift=0mm,shadow yshift=-3mm,shadow blur radius=5mm,shadow opacity=18}] (\x,688) rectangle (\x+235,768);
+ \node[anchor=west,text=blue,font=\disp\fontsize{170}{170}\selectfont] at (\x+16,728) {\bn};
+ \node[anchor=west,text=ink,font=\fontsize{24}{30}\selectfont,align=left] at (\x+82,728) {\dsc};
+}
 % ---------- cach hoat dong
-\node[anchor=west,text=blue,font=\fontsize{50}{56}\selectfont\bfseries] at (50,735) {Cách hoạt động};
+\node[anchor=west,text=blue,font=\disp\fontsize{50}{56}\selectfont] at (50,655) {Cách hoạt động};
 \foreach \i/\ttl/\dsc [evaluate=\i as \x using {50+(\i-1)*249}] in {1/Ghi nhanh/Gõ hoặc nói điều bạn đang nghĩ bằng tiếng Việt.,2/Kiểm tra lại/Xem các việc được tách và sửa nếu cần.,3/Làm theo Top 3/Biết việc tiếp theo và nhận nhắc khi gần hạn.}{
- \fill[white,rounded corners=9mm,blur shadow={shadow blur steps=10,shadow xshift=0mm,shadow yshift=-3mm,shadow blur radius=5mm,shadow opacity=18}] (\x,600) rectangle (\x+235,700);
- \fill[blue] (\x+30,672) circle (13);
- \node[text=white,font=\fontsize{36}{40}\selectfont\bfseries] at (\x+30,672) {\i};
- \node[anchor=west,text=ink,font=\fontsize{36}{44}\selectfont\bfseries] at (\x+52,673) {\ttl};
- \node[anchor=north west,text=muted,font=\fontsize{27}{35}\selectfont,align=left,text width=190mm] at (\x+18,648) {\dsc};
+ \fill[white,rounded corners=9mm,blur shadow={shadow blur steps=10,shadow xshift=0mm,shadow yshift=-3mm,shadow blur radius=5mm,shadow opacity=18}] (\x,540) rectangle (\x+235,628);
+ \fill[blue] (\x+30,603) circle (13);
+ \node[text=white,font=\fontsize{36}{40}\selectfont\bfseries] at (\x+30,603) {\i};
+ \node[anchor=west,text=ink,font=\fontsize{36}{44}\selectfont\bfseries] at (\x+52,604) {\ttl};
+ \node[anchor=north west,text=muted,font=\fontsize{27}{35}\selectfont,align=left,text width=190mm] at (\x+18,580) {\dsc};
 }
 % ---------- tinh nang
-\node[anchor=west,text=blue,font=\fontsize{50}{56}\selectfont\bfseries] at (50,570) {Tính năng chính};
-\foreach \i/\ttl [evaluate=\i as \cc using {mod(\i-1,3)}, evaluate=\i as \rr using {int((\i-1)/3)}] in {1/{Tách nhiều việc, ngày giờ và ưu tiên từ một câu},2/{Top 3 việc tiếp theo kèm lý do xếp hạng},3/{Nhập bằng giọng nói, không lưu âm thanh},4/{Thông báo nhắc việc và widget Top 3},5/{Dùng được khi mất mạng, giữ lại ghi chú để tách sau},6/{Phát hành cho Android 13 trở lên}}{
- \pgfmathsetmacro{\x}{50+\cc*249}\pgfmathsetmacro{\y}{545-\rr*50}
+\node[anchor=west,text=blue,font=\disp\fontsize{50}{56}\selectfont] at (50,512) {Tính năng chính};
+\foreach \i/\ttl [evaluate=\i as \cc using {mod(\i-1,3)}, evaluate=\i as \rr using {int((\i-1)/3)}] in {1/{Tách nhiều việc, ngày giờ và ưu tiên từ một câu},2/{Top 3 việc tiếp theo kèm lý do xếp hạng},3/{Nhập bằng giọng nói, không lưu âm thanh},4/{Thông báo nhắc việc và widget Top 3},5/{Sửa, xóa việc đã lưu; tách ba tab Top 3, Chưa xong, Đã xong},6/{Dùng được khi mất mạng, giữ lại ghi chú để tách sau}}{
+ \pgfmathsetmacro{\x}{50+\cc*249}\pgfmathsetmacro{\y}{488-\rr*50}
  \fill[white,rounded corners=6mm,blur shadow={shadow blur steps=8,shadow yshift=-2mm,shadow blur radius=3mm,shadow opacity=15}] (\x,\y-42) rectangle (\x+235,\y);
  \fill[mint] (\x+22,\y-21) circle (8);
  \draw[white,line width=2.4mm,line cap=round,line join=round] (\x+17.5,\y-21) -- (\x+20.8,\y-24.5) -- (\x+27,\y-17.5);
  \node[anchor=west,text=ink,font=\fontsize{26}{32}\selectfont,align=left,text width=190mm] at (\x+38,\y-21) {\ttl};
 }
 % ---------- giao dien
-\node[anchor=west,text=blue,font=\fontsize{50}{56}\selectfont\bfseries] at (50,432) {Giao diện};
-\foreach \f/\cap [count=\i from 0] in {ui-1-ghi/Ghi nhanh,ui-3-xacnhan/Kiểm tra lại,ui-4-top3/Top 3 việc tiếp theo,ui-7-giong-noi/Nhập bằng giọng nói}{
- \node[anchor=north west,inner sep=0] at ({50+\i*190+10},404) {\phone{\f.jpg}{98}};
- \node[anchor=north,text=ink,font=\fontsize{26}{32}\selectfont\bfseries] at ({50+\i*190+66},170) {\cap};
+\node[anchor=west,text=blue,font=\disp\fontsize{50}{56}\selectfont] at (50,372) {Giao diện thật trên Android 13};
+\foreach \f/\cap [count=\i from 0] in {ui-1-ghi.jpg/Ghi nhanh,ui-7-giong-noi.jpg/Nhập bằng giọng nói,ui-3-xacnhan.jpg/Kiểm tra lại,rc3-top3.png/Top 3 việc tiếp theo,rc3-edit.png/Sửa việc đã lưu}{
+ \node[anchor=north west,inner sep=0] at ({50+\i*152+14},348) {\phone{\f}{72}};
+ \node[anchor=north,text=ink,font=\fontsize{24}{30}\selectfont\bfseries] at ({50+\i*152+50},176) {\cap};
 }
 % ---------- dai tai ve
 \shade[left color=ink,right color=blue!60!ink] (0,0) rectangle (841,150);
 \fill[white,rounded corners=6mm] (50,18) rectangle (164,132);
 \node[inner sep=0] at (107,75) {\qrcode[height=100mm]{https://l01-showmeproduct.github.io/3next/}};
-\node[anchor=west,text=white,font=\fontsize{50}{58}\selectfont\bfseries] at (185,112) {Tải 3Next cho Android};
-\node[anchor=west,text=white,font=\fontsize{27}{34}\selectfont,text opacity=0.9] at (185,82) {Quét mã QR hoặc vào l01-showmeproduct.github.io/3next};
-\node[anchor=west,text=white,font=\fontsize{22}{28}\selectfont,text opacity=0.75,align=left] at (185,48) {Nhóm L01 Show Me Product: Ngô Quý Chính, Phạm Nguyễn Đăng Khoa, Bùi Trung Quân, Phạm Tấn Thành\\Môn CO3043, Trường Đại học Bách khoa, ĐHQG-HCM · GVHD Hoàng Lê Hải Thanh};
+\fill[white,rounded corners=6mm] (712,18) rectangle (826,132);
+\node[inner sep=0] at (769,75) {\qrcode[height=100mm]{https://docs.google.com/forms/d/e/1FAIpQLScr_N3X3zSIzHHrKjKuGyA-S1dJIE7AYFc1gLCTvBDUFgYiZA/viewform}};
+\node[anchor=west,text=white,font=\disp\fontsize{50}{58}\selectfont] at (185,118) {Tải 3Next cho Android};
+\node[anchor=west,text=white,font=\fontsize{26}{32}\selectfont,text opacity=0.92] at (185,92) {Mã bên trái: tải ứng dụng. Mã bên phải: phiếu góp ý ẩn danh, 2 đến 3 phút.};
+\node[anchor=west,text=white,font=\fontsize{24}{30}\selectfont,text opacity=0.85] at (185,70) {l01-showmeproduct.github.io/3next};
+\node[anchor=west,text=white,font=\fontsize{20}{26}\selectfont,text opacity=0.75,align=left] at (185,38) {Nhóm L01 Show Me Product: Ngô Quý Chính, Phạm Nguyễn Đăng Khoa, Bùi Trung Quân, Phạm Tấn Thành\\Môn CO3043, Trường Đại học Bách khoa, ĐHQG-HCM · GVHD ThS. Hoàng Lê Hải Thanh};
 \end{scope}
 \end{tikzpicture}
 \end{document}

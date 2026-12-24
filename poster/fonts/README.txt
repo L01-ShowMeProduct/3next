@@ -1,0 +1,1 @@
+Be Vietnam Pro, Copyright The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro). Licensed under the SIL Open Font License 1.1 (https://openfontlicense.org). Dung de dung poster A0.

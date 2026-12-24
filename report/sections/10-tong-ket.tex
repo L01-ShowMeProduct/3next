@@ -25,7 +25,7 @@ Một kết quả quan trọng không kém là những bài học về quy trìn
 \section{Kế hoạch phát triển tiếp}
 Theo thứ tự ưu tiên của nhóm:
 \begin{enumerate}
-\item \textbf{Xác minh lỗi đổi trạng thái việc (issue \#66).} Sau khi sửa lỗi Hoàn tác trong mã nguồn, cần đối chiếu phiên bản và vị trí lỗi trên Sentry, sau đó thử hoàn thành, mở lại và hoàn tác khi có mạng và khi mất mạng. Sau khi sửa, cần kiểm tra trạng thái trên danh sách, Top 3 và máy chủ sau đồng bộ. Theo dõi lỗi theo phiên bản và đếm tổng lượt đổi trạng thái cùng số lượt thất bại, không ghi nội dung việc. Chưa có số liệu sau phát hành để kết luận lỗi đã hết.
+\item \textbf{Xác minh lỗi đổi trạng thái việc (issue \#66).} Khi phát hành bản có chứa sửa đổi, cần thử hoàn thành, mở lại và hoàn tác khi có mạng và khi mất mạng. Cần kiểm tra trạng thái trên danh sách, Top 3 và máy chủ sau đồng bộ. Theo dõi lỗi theo phiên bản và đếm tổng lượt đổi trạng thái cùng số lượt thất bại, không ghi nội dung việc. Chưa có số liệu sau phát hành để kết luận lỗi đã hết.
 \item \textbf{Thêm tài khoản đăng nhập} để dữ liệu gắn với người dùng thay vì bản cài, cho phép dùng trên nhiều thiết bị và khôi phục khi cài lại. Nhóm đã có nhánh thử PostgreSQL và JWT làm điểm bắt đầu.
 \item \textbf{Kiểm tra trên nhiều điện thoại thật}, đặc biệt các dòng máy có chế độ tiết kiệm pin mạnh, để chắc chắn thông báo nhắc việc và widget hoạt động ổn định.
 \item \textbf{Cải thiện parser} bằng cách thu thập các câu mà người thử nhập thật (có sự đồng ý), đo độ chính xác trên tập câu đó, rồi bổ sung quy tắc hoặc dùng mô hình ngôn ngữ cho các trường hợp khó.

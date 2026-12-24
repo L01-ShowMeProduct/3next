@@ -65,4 +65,4 @@ Xem trang [AI Usage](https://github.com/L01-ShowMeProduct/3next/wiki/AI-Usage) t
 
 ### Bổ sung 25/12/2026 – Hoàn tác sau khi rời danh sách (#66)
 
-Chính phụ trách. ChatGPT (Codex), L3 cho bản vá 5604553, đã tái hiện lỗi, sửa quick_capture_flow.dart và tasks_screen.dart, thêm kiểm thử trong mobile/test/widget_test.dart và cập nhật báo cáo. Trước sửa, Flutter báo setState sau dispose. Sau sửa, 27 bài Flutter đạt. Cần đối chiếu sự kiện gốc và theo dõi bản phát hành mới trên Sentry. RC4 chưa có bản vá.
+Chính phụ trách. ChatGPT (Codex), L3 cho bản vá 5604553, đã tái hiện lỗi, sửa quick_capture_flow.dart và tasks_screen.dart, thêm kiểm thử trong mobile/test/widget_test.dart và cập nhật báo cáo. Trước sửa, Flutter báo setState sau dispose. Sau sửa, 27 bài Flutter đạt. Codex đối chiếu cả bốn sự kiện 3NEXT-MOBILE-2 trên Sentry (RC3, build 2006, Android 17). Chuỗi gọi tại tasks_screen.dart:248 và :223 trùng với ca tái hiện. Cần theo dõi sau khi phát hành. RC4 chưa có bản vá.

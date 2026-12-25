@@ -1,8 +1,8 @@
 # 3Next — AI Quick Capture & Next Action Assistant
 
-> **Nói một câu – biết ngay 3 việc cần làm tiếp.** 
+> **Nói một câu – biết ngay 3 việc cần làm tiếp.**
 
-3Next là mobile app giúp sinh viên và người trẻ bận rộn ghi lại task/deadline thật nhanh bằng giọng nói hoặc text. AI tự tách nội dung thành **task, deadline, mức ưu tiên** và luôn chỉ hiển thị **3 việc quan trọng nhất** cần làm tiếp theo.
+3Next là mobile app giúp sinh viên và người trẻ bận rộn ghi lại task/deadline thật nhanh bằng giọng nói hoặc text. Ứng dụng tách nội dung thành **task, deadline, mức ưu tiên** và gợi ý tối đa **3 việc cần làm tiếp theo**.
 
 
 ## 1. Links
@@ -16,7 +16,7 @@
 | Landing page | https://l01-showmeproduct.github.io/3next/ |
 | Case study Behance | https://www.behance.net/gallery/258883263/3Next-AI-Quick-Capture-Next-Action-Assistant |
 
-> Toàn bộ tài liệu của Assignment (Project Direction, Mobile Rationale, Evidence Plan, User Research, Existing Solutions, Business Canvas, MVP Scope, User Stories, User Flows, Project Plan...) nằm trên **Wiki**, không nằm trong repo.
+> Tài liệu của Assignment 1 (Project Direction, Mobile Rationale, Evidence Plan, User Research, Existing Solutions, Business Canvas, MVP Scope, User Stories, User Flows, Project Plan...) nằm trên **Wiki**. Báo cáo BTL3 nằm trong [report/](report/3Next-BTL3.pdf).
 
 ## 2. Tech stack
 
@@ -32,8 +32,10 @@
 ├── README.md
 ├── .gitignore
 ├── mobile/        # source code mobile app
-├── backend/       # API / AI service (nếu cần)
-└── docs/          # tài liệu phụ
+├── backend/       # API / AI service
+├── report/        # báo cáo BTL3
+├── poster/        # poster A0
+└── docs/          # landing page
     └── assets/    # hình ảnh, diagram dùng cho wiki
 ```
 
@@ -55,15 +57,14 @@ Hiện có: ghi việc bằng text hoặc giọng nói → server tách việc v
 
 | Branch | Mục đích |
 |---|---|
-| `main` | Bản ổn định, luôn demo được. Chỉ merge từ `develop` khi release. |
-| `develop` | Nhánh tích hợp, mọi task merge vào đây. |
-| `feature/<ten-task>` | Mỗi task một nhánh riêng, tách từ `develop`. |
+| `main` | Nhánh chính để tích hợp các thay đổi đã review. |
+| `feature/<ten-task>` | Mỗi task một nhánh riêng, tách từ `main`. |
 
 ### Làm một task mới
 
 ```bash
-git switch develop
-git pull origin develop
+git switch main
+git pull origin main
 git switch -c feature/<ten-task>
 
 # ... code ...
@@ -73,15 +74,15 @@ git commit -m "feat: mô tả ngắn thay đổi"
 git push -u origin feature/<ten-task>
 ```
 
-Sau đó tạo Pull Request `feature/<ten-task> → develop`. Ghi `Closes #<số issue>` trong mô tả PR để tự đóng task trên Project board. Ít nhất 1 thành viên khác review rồi mới merge.
+Sau đó tạo Pull Request `feature/<ten-task> → main`. Ghi `Closes #<số issue>` trong mô tả PR để tự đóng task trên Project board. Ít nhất 1 thành viên khác review rồi mới merge.
 
-### Cập nhật nhánh của mình khi `develop` có code mới
+### Cập nhật nhánh của mình khi `main` có code mới
 
 ```bash
-git switch develop
-git pull origin develop
+git switch main
+git pull origin main
 git switch feature/<ten-task>
-git merge develop
+git merge main
 ```
 
 ### Quy ước đặt tên
@@ -114,7 +115,7 @@ Trang đã được đăng công khai tại https://l01-showmeproduct.github.io/
 | File | Nội dung |
 |---|---|
 | `docs/index.html` | **Trang chính**, do Chính làm (dùng `landing.css`, `landing.js` và font Inter tự lưu trong repo). Đã bổ sung khối trạng thái phát triển, số liệu khảo sát, tên nhóm và thẻ chia sẻ |
-| `docs/assets/landing/` | Logo (`logo.png` cho trang chính, `logo-alt.png` cho bản thay thế), ảnh màn hình thiết kế, font |
+| `docs/assets/landing/` | Logo, ảnh màn hình ứng dụng, font |
 
 Chạy thử trên máy, từ thư mục gốc repo:
 

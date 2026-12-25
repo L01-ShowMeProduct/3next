@@ -4,7 +4,7 @@
 \usepackage{fontspec}
 \setmainfont{BeVietnamPro-Regular.ttf}[Path=fonts/,BoldFont=BeVietnamPro-Bold.ttf]
 \setsansfont{BeVietnamPro-Regular.ttf}[Path=fonts/,BoldFont=BeVietnamPro-Bold.ttf]
-\newfontfamily\disp{BeVietnamPro-Black.ttf}[Path=fonts/,LetterSpacing=-1.5]
+\newfontfamily\disp{BeVietnamPro-Black.ttf}[Path=fonts/,LetterSpace=-1.5]
 \usepackage{graphicx,xcolor,qrcode}
 \usepackage{tikz}
 \usetikzlibrary{shadows.blur,shapes.geometric,calc,decorations.pathmorphing}
@@ -40,8 +40,8 @@
 \node[anchor=north west,text=white,font=\disp\fontsize{120}{118}\selectfont,align=left] at (50,1072) {Nói một câu.\\Biết ngay\\\textcolor{mint!40!white}{3 việc} cần\\làm tiếp.};
 \node[anchor=north west,text=white,font=\fontsize{36}{50}\selectfont,align=left,text width=380mm,text opacity=0.92] at (50,868) {Ghi nhanh việc trong đầu bằng chữ hoặc giọng nói. 3Next tách thành từng việc, nhận ra hạn, và chỉ cho bạn việc nên làm tiếp.};
 % dien thoai hero
-\node[rotate=7,anchor=center] at (565,955) {\phone{ui-1-ghi.jpg}{140}};
-\node[rotate=-4,anchor=center] at (700,937) {\phone{rc3-top3.png}{170}};
+\node[rotate=7,anchor=center] at (565,955) {\phone{rc4-empty.png}{140}};
+\node[rotate=-4,anchor=center] at (700,937) {\phone{rc4-top.png}{170}};
 %% ---------- vi sao can
 \foreach \i/\bn/\dsc [evaluate=\i as \x using {50+(\i-1)*249}] in {1/{1}/{câu nói là đủ để ghi\\nhiều việc, có hạn và ưu tiên},2/{3}/{việc nên làm tiếp,\\kèm lý do xếp hạng},3/{0}/{tài khoản phải tạo;\\dữ liệu tách riêng mỗi bản cài}}{
  \fill[white,rounded corners=9mm,blur shadow={shadow blur steps=10,shadow xshift=0mm,shadow yshift=-3mm,shadow blur radius=5mm,shadow opacity=18}] (\x,688) rectangle (\x+235,768);
@@ -67,8 +67,8 @@
  \node[anchor=west,text=ink,font=\fontsize{26}{32}\selectfont,align=left,text width=190mm] at (\x+38,\y-21) {\ttl};
 }
 % ---------- giao dien
-\node[anchor=west,text=blue,font=\disp\fontsize{50}{56}\selectfont] at (50,372) {Giao diện thật trên Android 13};
-\foreach \f/\cap [count=\i from 0] in {ui-1-ghi.jpg/Ghi nhanh,ui-7-giong-noi.jpg/Nhập bằng giọng nói,ui-3-xacnhan.jpg/Kiểm tra lại,rc3-top3.png/Top 3 việc tiếp theo,rc3-edit.png/Sửa việc đã lưu}{
+\node[anchor=west,text=blue,font=\disp\fontsize{50}{56}\selectfont] at (50,372) {3Next RC4 trên Android 13};
+\foreach \f/\cap [count=\i from 0] in {rc4-empty.png/Ghi nhanh,rc4-voice.png/Nhập bằng giọng nói,rc4-review.png/Kiểm tra lại,rc4-top.png/Top 3 việc tiếp theo,rc4-offline.png/Lưu tạm khi mất mạng}{
  \node[anchor=north west,inner sep=0] at ({50+\i*152+14},348) {\phone{\f}{72}};
  \node[anchor=north,text=ink,font=\fontsize{24}{30}\selectfont\bfseries] at ({50+\i*152+50},176) {\cap};
 }

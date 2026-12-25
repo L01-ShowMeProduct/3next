@@ -3,7 +3,7 @@
 % Mục 2.3 của đề. Người phụ trách: Khoa.
 
 \section{Các luồng sử dụng chính}
-Các ảnh dưới đây chụp từ bản debug chạy trên máy ảo Android (Pixel 6, Android 17, API 37). Danh sách việc trong ảnh là dữ liệu mẫu do nhóm tạo để minh họa, không phải dữ liệu của người dùng thật.
+Nhóm chụp luồng ghi việc và Top 3 trên máy ảo Android 13 (API 33) bằng APK RC4, bản dựng 2007. Các việc trong ảnh đến từ câu ví dụ có sẵn trong ứng dụng.
 
 Hình~\ref{fig:ghi-viec} minh họa luồng ghi việc từ màn hình ghi lại đến màn hình xác nhận:
 
@@ -18,18 +18,18 @@ Hình~\ref{fig:ghi-viec} minh họa luồng ghi việc từ màn hình ghi lại
 
 Người dùng nhập hoặc nói một đoạn ngắn rồi bấm \textit{Tách công việc}. Ứng dụng tách thành từng việc kèm hạn và mức ưu tiên. Mỗi việc có nút sửa, và chỉ khi bấm \textit{Lưu} thì việc mới được tạo, nên người dùng luôn xem lại được trước khi lưu.
 
-Hình~\ref{fig:top3} minh họa màn hình Top 3, trạng thái mất mạng và hộp xin quyền thông báo:
+Hình~\ref{fig:top3} minh họa màn hình Top 3, thao tác hoàn thành khi mất mạng và hộp xin quyền thông báo:
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.3\textwidth]{figures/ui-4-top3.png}\hfill
 \includegraphics[width=0.3\textwidth]{figures/ui-5-matmang-hoantac.png}\hfill
 \includegraphics[width=0.3\textwidth]{figures/ui-6-quyen-thongbao.png}
-\caption{Top 3 kèm lý do xếp hạng; trạng thái mất mạng kèm thanh hoàn tác; hộp xin quyền thông báo}
+\caption{Top 3, thông báo lưu tạm khi mất mạng và yêu cầu cấp quyền thông báo}
 \label{fig:top3}
 \end{figure}
 
-Mỗi việc trong Top 3 có một dòng lý do riêng, ví dụ ``Hạn trong 24 giờ tới, ưu tiên cao''. Khi đánh dấu hoàn thành, một thanh ở cuối màn hình cho phép hoàn tác. Khi mất kết nối, ứng dụng hiện bản lưu gần nhất, báo rõ thời điểm lưu, giữ lại ghi chú đang nhập, để người dùng bấm \textit{Dùng lại} và tách việc khi có mạng. Quyền thông báo chỉ được xin khi người dùng vào màn hình việc, và từ chối quyền thì ứng dụng vẫn dùng được.
+Mỗi việc trong Top 3 có một dòng lý do riêng, ví dụ ``Hạn trong 24 giờ tới, ưu tiên cao''. Khi đánh dấu hoàn thành, một thanh ở cuối màn hình cho phép hoàn tác. Khi mất kết nối, ứng dụng lưu tạm thao tác hoàn thành trên máy và gửi lại khi có mạng. Với ghi chú chưa tách, người dùng có thể bấm \textit{Dùng lại} và tách việc khi có mạng. Quyền thông báo chỉ được xin khi người dùng vào màn hình việc, và từ chối quyền thì ứng dụng vẫn dùng được.
 
 Hình~\ref{fig:loi-giong-noi} chụp trên máy ảo Android 13 (Pixel 6, API 33), gồm trạng thái khi tách việc lúc mất mạng và hộp nhận dạng giọng nói của hệ thống:
 

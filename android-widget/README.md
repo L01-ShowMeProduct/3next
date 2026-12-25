@@ -40,7 +40,7 @@ Widget tự nhận biết đang nối vào API nào và dùng đúng endpoint:
 
 | API | Cách nhận biết | Lấy Top 3 | Hoàn thành | Ghi nhanh |
 |---|---|---|---|---|
-| **API nhóm đã deploy** (mặc định) `https://threenext-test.onrender.com` | không có `GET /health` | `GET /tasks?status=open&ranked=true`, lấy 3 việc đầu | `PATCH /tasks/{id}/status` | `POST /captures`, `/parse`, `/confirm` |
+| **API Render trước đây** | không có `GET /health` | `GET /tasks?status=open&ranked=true`, lấy 3 việc đầu | `PATCH /tasks/{id}/status` | `POST /captures`, `/parse`, `/confirm` |
 | **API 3Next cũ** | `GET /health` trả `service: 3next-backend` | `GET /tasks/top` | `POST /tasks/{id}/complete` | `POST /captures`, `/confirm` |
 
 | Chạy ở đâu | Địa chỉ nhập trong app |

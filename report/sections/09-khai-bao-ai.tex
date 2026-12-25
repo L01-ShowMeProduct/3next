@@ -52,9 +52,9 @@ Thiết kế Figma và prototype & Claude; L1 & Rà soát số liệu trong file
 \hline
 Kiểm thử tự động và thủ công, kiểm tra trên Android 13 & Claude, ChatGPT; L1 (kiểm thử tự động), L0 (thử thủ công) & Góp ý trường hợp kiểm thử, hỗ trợ sửa kiểm thử lỗi & Viết và chạy kiểm thử; tự thực hiện kịch bản thủ công trên Android 13 & Quân, Khoa\\
 \hline
-Làm việc với người thử và phân tích phản hồi & Claude; L1 (phân tích và soạn kết quả); L0 (thu thập phản hồi) & Tổng hợp bảng vấn đề từ phản hồi, tính điểm trung bình và phân bố từ tệp trả lời, soạn chương đánh giá & Tự tìm người thử, gửi bảng hỏi, thu và loại phiếu không hợp lệ, đối chiếu số liệu với tệp trả lời gốc, quyết định các cải tiến & Quân, Chính\\
+Làm việc với người thử và phân tích phản hồi & Claude, ChatGPT; L2 (phân tích và soạn kết quả); L0 (thu thập phản hồi) & Tổng hợp bảng vấn đề từ phản hồi, tính điểm trung bình và phân bố từ tệp trả lời, soạn chương đánh giá & Tự tìm người thử, gửi bảng hỏi, thu và loại phiếu không hợp lệ, đối chiếu số liệu với tệp trả lời gốc, quyết định các cải tiến & Quân, Chính\\
 \hline
-Soạn báo cáo & Claude, Gemini; L1 & Soạn bản nháp các chương, biên dịch và kiểm tra tham chiếu, liên kết, số liệu & Cung cấp số liệu và quyết định nội dung, chỉnh sửa, đối chiếu với sản phẩm và mã nguồn & Quân, Chính, Khoa, Thành\\
+Soạn báo cáo & Claude, Gemini, ChatGPT; L2 & Soạn bản nháp các chương, biên dịch và kiểm tra tham chiếu, liên kết, số liệu & Cung cấp số liệu và quyết định nội dung, chỉnh sửa, đối chiếu với sản phẩm và mã nguồn & Quân, Chính, Khoa, Thành\\
 \hline
 Landing page & Gemini; L2 & Soạn nội dung phần tải về, hướng dẫn cài đặt, ảnh chụp và nút góp ý; viết mã HTML và CSS cho phần này & Dựng trang gốc, chỉnh sửa, rà soát nội dung, liên kết và cập nhật bản phát hành & Chính, Quân\\
 \hline
@@ -80,6 +80,8 @@ Mỗi kho mã nguồn có tệp \texttt{AI\_ASSISTANCE.md}, nội dung khớp v�
 \item Dữ liệu người dùng: khảo sát và phỏng vấn từ sinh viên thật, dùng thử và phản hồi của người ngoài nhóm. AI không tạo dữ liệu người dùng.
 \item Kiểm thử thủ công trên ứng dụng.
 \end{itemize}
+
+\paragraph{Bổ sung ngày 25/12.} Chính dùng ChatGPT (Codex) để tái hiện lỗi Hoàn tác, sửa mã Flutter, bổ sung kiểm thử và cập nhật báo cáo. Công cụ thực hiện phần chính của bản vá và chạy kiểm thử (L3). Chính phụ trách rà soát thay đổi và xác minh trên bản phát hành tiếp theo.
 
 \section{Cách nhóm kiểm tra và chịu trách nhiệm}
 Phần có AI hỗ trợ được kiểm tra bằng kiểm thử tự động của backend và ứng dụng, chạy thử trên máy ảo Android 13, kiểm tra máy chủ đang chạy trên Azure và phản hồi của người dùng thử (chương~6 và chương~7). Thành viên phụ trách ở bảng~\ref{tab:ai-khai-bao} chịu trách nhiệm đọc, kiểm tra và giải thích được phần của mình.

@@ -6,19 +6,20 @@ Nhóm đã hoàn thành một sản phẩm chạy được từ đầu đến cu
 \begin{itemize}
 \item \textbf{Ứng dụng Android 3Next} (phiên bản 1.0.3, bản thử RC4) cho phép ghi việc bằng chữ hoặc giọng nói tiếng Việt, kiểm tra và sửa các việc được tách, xem Top 3 việc nên làm tiếp kèm lý do, sửa và xóa việc đã lưu, nhận thông báo nhắc việc, dùng widget trên màn hình chính, và tiếp tục dùng khi mất mạng. Ngày 24/12/2026, nhóm đã chạy lại toàn bộ kiểm thử tự động (đều đạt) và kiểm tra bản RC4 trên máy ảo Android, trong đó có Android 13 (API 33).
 \item \textbf{Backend NestJS trên Azure App Service} đảm nhận việc tách câu tiếng Việt thành các việc, chuẩn hóa thời hạn theo UTC, xếp hạng Top 3 và lưu dữ liệu ra tệp JSON. Ở RC4, mỗi bản cài có một khóa ngẫu nhiên riêng nên người dùng không thấy việc của nhau.
-\item \textbf{Chất lượng và giám sát:} backend có 42 bài kiểm thử và ứng dụng có 26 bài, đều qua; mỗi lần đẩy mã đều chạy kiểm thử tự động; lỗi của ứng dụng được gửi về Sentry với cấu hình không gửi thông tin cá nhân.
+\item \textbf{Chất lượng và giám sát:} ngày 24/12, 42 bài kiểm thử backend và 26 bài Flutter đều đạt. Ngày 25/12, sau khi bổ sung kiểm thử Hoàn tác, cả 27 bài Flutter đều đạt. Trong dự án, mỗi lần đẩy mã đều chạy kiểm thử tự động; lỗi của ứng dụng được gửi về Sentry với cấu hình không gửi thông tin cá nhân.
 \item \textbf{Phát hành và truyền thông:} tệp APK ký release trên GitHub Releases, landing page có hướng dẫn cài đặt, poster khổ A0, và tài liệu dự án trên wiki.
+\item \textbf{Sửa lỗi sau giám sát.} Nhóm đã khắc phục lỗi Hoàn tác sau khi rời danh sách (\#66) trong mã nguồn và xác minh bằng kiểm thử hồi quy (mục~7.2).
 \item \textbf{Đánh giá với người dùng.} Đợt đầu ghi nhận chín vấn đề trên RC2. Nhóm xử lý các vấn đề này ở RC3. Đợt cuối thu 7 phiếu về RC3 và RC4, trong đó 6 người xác nhận đã trực tiếp sử dụng ứng dụng.
 \end{itemize}
-Một kết quả quan trọng không kém là những bài học về quy trình: lỗi khởi động chỉ xuất hiện ở bản release (chương~6) và lỗi dữ liệu dùng chung chỉ lộ ra khi nhiều người cùng dùng (chương~7). Cả hai đều không thể phát hiện nếu chỉ thử trong nhóm và chỉ dùng bản debug.
+Một kết quả quan trọng không kém là những bài học về quy trình: lỗi khởi động chỉ xuất hiện ở bản release (chương~6) và lỗi dữ liệu dùng chung chỉ lộ ra khi nhiều người cùng dùng (chương~7). Vì vậy, cần kiểm tra APK đã ký trên ít nhất hai bản cài độc lập trước khi phát hành.
 
 \section{Hạn chế còn tồn tại}
 \begin{itemize}
 \item \textbf{Chưa có tài khoản đăng nhập.} Dữ liệu gắn với bản cài trên máy. Gỡ ứng dụng thì mất khóa và không lấy lại được việc đã lưu, và người dùng không thể dùng chung một danh sách trên hai thiết bị.
-\item \textbf{Chưa kiểm tra trên điện thoại thật.} Phần lớn kiểm tra chức năng được làm trên máy ảo Android 13. Nhận dạng giọng nói, thông báo nhắc việc và widget chưa được kiểm tra đầy đủ trên nhiều dòng máy thật, nơi cách hệ điều hành quản lý pin và báo thức có thể khác.
+\item \textbf{Phạm vi thử trên điện thoại thật còn hẹp.} Phần lớn kiểm tra chức năng được làm trên máy ảo Android 13. Nhận dạng giọng nói, thông báo nhắc việc và widget chưa được kiểm tra đầy đủ trên nhiều dòng máy thật, nơi cách hệ điều hành quản lý pin và báo thức có thể khác.
 \item \textbf{Parser theo quy tắc có giới hạn.} Bộ tách việc nhận diện được các cách nói thời gian phổ biến nhưng sẽ bỏ sót hoặc hiểu sai những câu nói tự do hơn. Chế độ Gemini linh hoạt hơn nhưng phụ thuộc dịch vụ ngoài và khóa API.
-\item \textbf{Mẫu đánh giá nhỏ.} Mỗi đợt chỉ có năm đến sáu người do nhóm tự tìm; điểm số đợt 2 là tự đánh giá và nhóm không quan sát thao tác, nên kết quả chỉ cho biết hướng cải tiến chứ không kết luận được hiệu quả chung.
-\item \textbf{Giới hạn của khảo sát.} Nhóm chưa đối chiếu được từng phản hồi với mã build hoặc với người đã góp ý ở đợt đầu. Hai trong sáu người dùng cho biết ứng dụng chỉ hiểu đúng một phần ngày giờ.
+\item \textbf{Mẫu đánh giá nhỏ.} Sáu phiếu hợp lệ ở đợt cuối phản ánh đánh giá của người tham gia. Nhóm chưa quan sát trực tiếp các thao tác trong đợt này nên chưa thể suy ra tỉ lệ hoàn thành nhiệm vụ.
+\item \textbf{Giới hạn của khảo sát.} Nhóm chưa đối chiếu được từng phản hồi với mã build hoặc với người đã góp ý ở đợt đầu. Hai trong năm người có nêu thời gian cho biết ứng dụng chỉ hiểu đúng một phần ngày giờ.
 \item \textbf{Phụ thuộc hạ tầng.} Ứng dụng cần kết nối đến một máy chủ duy nhất trên Azure để tách việc. Khi mất mạng, ứng dụng giữ lại ghi chú nhưng người dùng phải bấm tách lại.
 \end{itemize}
 
@@ -28,8 +29,41 @@ Theo thứ tự ưu tiên của nhóm:
 \item \textbf{Thêm tài khoản đăng nhập} để dữ liệu gắn với người dùng thay vì bản cài, cho phép dùng trên nhiều thiết bị và khôi phục khi cài lại. Nhóm đã có nhánh thử PostgreSQL và JWT làm điểm bắt đầu.
 \item \textbf{Kiểm tra trên nhiều điện thoại thật}, đặc biệt các dòng máy có chế độ tiết kiệm pin mạnh, để chắc chắn thông báo nhắc việc và widget hoạt động ổn định.
 \item \textbf{Cải thiện parser} bằng cách thu thập các câu mà người thử nhập thật (có sự đồng ý), đo độ chính xác trên tập câu đó, rồi bổ sung quy tắc hoặc dùng mô hình ngôn ngữ cho các trường hợp khó.
-\item \textbf{Lịch tháng trong 3Next.} Hướng thiết kế cho v1.0.4 là chuyển giữa danh sách và lịch ngay trên màn Việc của tôi. Người dùng chọn ngày để xem việc đến hạn, xem số việc chưa xong và lọc việc quá hạn hoặc chưa có hạn. Nhóm đã thử nghiệm giao diện này sau phạm vi đánh giá BTL3.
+\item \textbf{Đánh giá lịch tháng} trên bản thử nghiệm v1.0.4 (mục~\ref{sec:lich104}) trước khi đưa vào luồng sử dụng chính.
 \item \textbf{Tích hợp lịch.} Một người thử mong muốn tự đặt lịch trên Google Calendar. Bước đầu là nút ``Thêm vào Google Calendar'' mở sẵn sự kiện trên máy mà không cần đăng nhập, sau đó mới tính đến đồng bộ hai chiều khi đã có tài khoản.
 \item \textbf{Tự động gửi lại ghi chú khi có mạng} bằng tác vụ nền, thay vì chờ người dùng bấm.
 \item \textbf{Đưa lên Google Play} khi đã ổn định, sử dụng lại phần backend hiện có.
 \end{enumerate}
+
+\clearpage
+\section{Định hướng sản phẩm: lịch tháng trong 3Next v1.0.4}
+\label{sec:lich104}
+
+Top 3 giúp người dùng chọn việc cần làm ngay. Khi lên kế hoạch cho cả tuần, sinh viên còn cần biết ngày nào có nhiều hạn nộp trùng nhau. Bản thử nghiệm v1.0.4 bổ sung lịch tháng ngay trong màn hình \textbf{Việc của tôi} để trả lời câu hỏi đó.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.32\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/v104-list.png}\\[4pt]
+\textbf{1. Danh sách}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/v104-month.png}\\[4pt]
+\textbf{2. Lịch tháng}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/v104-day.png}\\[4pt]
+\textbf{3. Việc theo ngày}
+\end{minipage}
+\caption[Từ danh sách đến lịch theo ngày trong bản thử nghiệm v1.0.4]{Ảnh chụp trên máy ảo Android 13 với dữ liệu mẫu, dùng \href{https://github.com/L01-ShowMeProduct/3next/releases/tag/v1.0.4}{APK v1.0.4 (build 2009)}.}
+\label{fig:lich104}
+\end{figure}
+
+\textbf{Cách sử dụng.} Từ danh sách, người dùng chạm biểu tượng lịch ở góc trên bên phải. Mỗi ngày có việc chưa hoàn thành được đánh dấu kèm số lượng. Khi chuyển từ ngày 25 sang 26/12, danh sách dưới lịch đổi từ “Gửi slide cho nhóm” lúc 18:00 sang “Họp nhóm” lúc 09:00. Việc “Mua bút” không có ngày cụ thể nên nằm trong bộ lọc \textbf{Chưa có hạn}.
+
+\textbf{Điều cần kiểm chứng.} Trong lần thử tiếp theo, nhóm dự kiến yêu cầu người tham gia tìm ngày có nhiều việc nhất trong tuần rồi xác định việc đến hạn sớm nhất trong ngày đó. Nhóm sẽ so sánh thời gian tìm kiếm và số câu trả lời đúng giữa chế độ danh sách và lịch.
+
+\textbf{Phạm vi đánh giá.} Bản nộp BTL3 là RC4. Lịch tháng là hướng phát triển sau đợt khảo sát RC3 và RC4. Sáu phiếu hợp lệ ở chương~7 chưa đánh giá tính năng này.

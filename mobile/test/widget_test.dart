@@ -61,6 +61,29 @@ class _TestApi extends CaptureApi {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  testWidgets('Undo after leaving tasks does not use a disposed screen', (
+    tester,
+  ) async {
+    final api = _TestApi()..tasks.add(Task.fromJson(_TestApi.draft));
+    await tester.pumpWidget(ThreeNextApp(api: api));
+    await tester.tap(find.text('VIỆC CỦA TÔI'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Hoàn thành Gửi slide'));
+    await tester.pumpAndSettle();
+    expect(api.tasks.single.isDone, isTrue);
+    expect(find.text('Hoàn tác'), findsOneWidget);
+    final undo = tester.widget<SnackBarAction>(find.byType(SnackBarAction));
+    await tester.tap(find.text('GHI LẠI'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('Hoàn tác'), findsNothing);
+    // A callback already queued during navigation must also be harmless.
+    undo.onPressed();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(api.tasks.single.isDone, isTrue);
+  });
+
   testWidgets('All task indicators stay centered inside the rounded bar', (
     tester,
   ) async {
